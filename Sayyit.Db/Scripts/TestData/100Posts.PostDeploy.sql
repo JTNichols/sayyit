@@ -1,12 +1,9 @@
 ﻿/*
-Post-Deployment Script Template							
+Post-Deployment Script 1: Content.Posts							
 --------------------------------------------------------------------------------------
- This file contains SQL statements that will be appended to the build script.		
- Use SQLCMD syntax to include a file in the post-deployment script.			
- Example:      :r .\myfile.sql								
- Use SQLCMD syntax to reference a variable in the post-deployment script.		
- Example:      :setvar TableName MyTable							
-               SELECT * FROM [$(TableName)]					
+ Script to add test data to content.Posts table, requires existing users.
+ It generates 100 posts with random content from existing users in the auth.Users table.	
+			
 --------------------------------------------------------------------------------------
 */
 SET NOCOUNT ON;
