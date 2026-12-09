@@ -14,24 +14,16 @@
   - **Local**: named "Development", a local development environment on a developer's machine
   - **Remotely hosted development**: named "Dev" (hosted in Azure)
   - **Remotely hosted Production**: named "Prod" (hosted in Azure)
-- Diagnostics toggling for both **Sayyit.Web** and **Sayyit.API** must use `Diagnostics:ExposeLogs` from configuration instead of environment checks.
-- Local appsettings values for `Diagnostics:ExposeLogs` may be overridden in Production by Azure App Service environment variables (`Diagnostics__ExposeLogs`).
 
-## Repositories & Structure
-
-### Primary Application Repository
+## This repository is the Primary Application Repository
 - **Repo**: JTNichols/sayyit (main application)
 - **Components**:
   - Frontend: Blazor WebAssembly standalone app
   - Backend: Single RESTful API (.NET 10)
   - Database: Sayyit.Db SQL project (deployed as DACPAC)
 - **All algorithms & rules** are documented in the repo README.md
-
-### Infrastructure as Code Repository
-- **Repo**: JTNichols/sayyit-iac
-- **Format**: Azure Bicep, main.dev.bicep for dev environment, main.prod.bicep for production
-- **Source of Truth**: E:\Sync\Jason\Dev\Repo\SayyitInfrastructure\infra – always inspect for hosting, auth, deployment, app settings, Azure resources, or CI/CD changes
-
+- There is also a separate repository for infrastructure-as-code (Bicep) and GitHub Actions workflows: JTNichols/sayyit-iac
+ 
 ## Application Architecture
 
 | Component | Technology | Notes |
@@ -90,43 +82,13 @@ Pattern: `sayyit-<env>-<resource>`
 - **Build**: Compiles Sayyit.Db → .dacpac artifact
 - **Deploy**: Reads SQL secrets from Key Vault, deploys DACPAC to Azure SQL
 - **Workflow File**: sayyit-iac-action.yml (for infrastructure), separate DB workflow
-
-### Infrastructure Deployment (GitHub Actions)
-- **Trigger**: Pushed to env/dev or pull request to main
-- **Auth Method**: OIDC login (azure/login@v2)
-- **Required Secrets**: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
-- **Deployment**: Runs Bicep script (main.dev.bicep or main.prod.bicep) to sayyit_rg1
-
-## Key Vault & Secrets Management
-
-- **Authorization**: RBAC (no access policies)
-- **Created By**: main.bicep
-- **GitHub Deployment Identity**: Permission to create/update secrets (via role assignment in infrastructure code)
-- **Web App Managed Identity**: Permission to read secrets (system-assigned identity)
-- **Key Secrets**:
-  - `sqlServerAdministratorPassword` – SQL admin password
-
-**Critical**: Never hardcode secrets, connection strings, publish profiles, client IDs, or tenant IDs in source files; all secrets must come from Key Vault or GitHub repository secrets.
-
-## Important Files: 
-### Review these files for context on GitHub Actions, OIDC, and Azure deployment patterns
-
-| File | Purpose |
-|------|---------|
-| E:/Sync/Jason/Dev/Repo/SayyitInfrastructure/infra/Scripts/GH_to_AZ_credential_PR.ps1 | PowerShell script: adds OIDC app to sayyit.onmicrosoft.com for pull requests |
-| E:/Sync/Jason/Dev/Repo/SayyitInfrastructure/infra/Scripts/GH_to_AZ_credential_push.ps1 | PowerShell script: adds OIDC app to sayyit.onmicrosoft.com for env/dev pushes |
-| .github/workflows/sayyit-web-action.yml | App deployment workflow (Blazor front-end + .NET API) |
-| .github/workflows/sayyit-iac-action.yml | Infrastructure deployment workflow |
-| E:/Sync/Jason/Dev/Repo/SayyitInfrastructure/infra/main.dev.bicep | Bicep template deployed on env/dev changes |
-| E:/Sync/Jason/Dev/Repo/SayyitInfrastructure/infra/main.prod.bicep | Bicep template deployed on main branch changes |
-
+ 
 ## Working Preferences
 
 - Prefer solutions compatible with **Visual Studio, VS Code, Windows, and PowerShell**
 - Prefer code matching **existing Azure naming and GitHub OIDC patterns** already used by Sayyit
 - Prioritize information from **github.com/JTNichols/sayyit** when relevant
 - For workforce tenant recommendations, use **sayyitadmin.onmicrosoft.com**
-- For debug/log visibility behavior in both the Blazor web app and API, use `Diagnostics:ExposeLogs` and do not gate debugging output on environment-name checks.
 
 ---
 
@@ -140,7 +102,6 @@ When generating code, documentation, tests, or refactors, assume the following u
 - Backend is a single RESTful API written in C# on .NET 10
 - Persistent data is stored in Azure SQL
 - Authentication, app hosting, and infrastructure are managed in Azure
-- Infrastructure is defined in Bicep and deployed through the sayyit-iac repository
 - All moderation logic is validated server-side, never relying on UI checks alone
 
 ## Coding Style
@@ -164,6 +125,7 @@ When generating code, documentation, tests, or refactors, assume the following u
 
 ### Blazor WebAssembly
 - Keep presentation logic in components; move reusable logic to services
+- Always use code-behind files for components that have any code, regardless of how simple the code is.
 - Use typed HTTP clients or well-encapsulated API access layers rather than scattering raw HTTP calls across components
 - Optimize for responsive UI and clear state transitions, especially for moderation flows, voting, and score displays
 - Avoid tightly coupling components to backend response shapes; use view models for clarity
@@ -320,45 +282,30 @@ When asked to implement a feature:
 - Feature-local technical folders such as `Controllers`, `Services`, and `Persistence` are allowed and match the existing Users feature.
 - Do not create or expand API-wide `Controllers`, `Services`, `Repositories`, `Entities`, `Mapping`, or `DAL` folders for feature-specific code.
 
-Use the following structure as a guide, not as a requirement to create empty folders. The shared context location shown below is the default target when its relocation is part of the requested work:
+
+Use the following high-level structure as a guide. This shows higher-level folders and key files only:
 
 ```text
 Sayyit.API/
   Features/
     Users/
-      Controllers/
-        UserController.cs
-      Services/
-        BootstrapService.cs
-      Persistence/
-        SayyitUser.cs
+      Controllers/ 
+      Services/ 
+      Persistence/ 
 
     Posts/
-      Controllers/
-        PostsController.cs
-      Services/
-        PostService.cs
-      Queries/
-        GetPostQuery.cs
-      Rules/
-        PostEditingRules.cs
-      Mapping/
-        PostMappingProfile.cs
-      Persistence/
-        Post.cs
-        PostConfiguration.cs
+      Controllers/ 
+      Services/ 
+      Queries/ 
+      Rules/ 
+      Mapping/ 
+      Persistence/ 
 
     Moderation/
-      Controllers/
-        ModerationController.cs
-      Services/
-        ModerationService.cs
-      Rules/
-        VoterEligibilityRules.cs
-        CrossSideApprovalRules.cs
-      Persistence/
-        ModerationCase.cs
-        ModerationCaseConfiguration.cs
+      Controllers/ 
+      Services/ 
+      Rules/ 
+      Persistence/ 
 
   Infrastructure/
     Persistence/
@@ -388,51 +335,25 @@ Sayyit.API/
 - Keep public static assets and client configuration in the existing `wwwroot` structure.
 - Do not introduce server-side Blazor, server endpoints, EF entities, or database access into the standalone WebAssembly project.
 
-Use the following structure as a guide. Existing files and illustrative future files are shown together; do not create unused files or folders:
+Use the following high-level structure as a guide. This shows higher-level folders and key files only:
 
 ```text
 Sayyit.Web/
   Features/
-    Authentication/
-      Authentication.razor
-      LoginDisplay.razor
-      RedirectToLogin.razor
-      Services/
-        ApiAuthorizationMessageHandler.cs
-
-    Home/
-      Home.razor
-
-    Posts/
-      PostDetails.razor
-      PostDetails.razor.cs
-      PostDetails.razor.css
-      Components/
-        PostCard.razor
-        PostEditor.razor
-      Services/
-        PostsApiClient.cs
-
-    Moderation/
-      ModerationQueue.razor
-      Components/
-        ModerationCaseCard.razor
-      Services/
-        ModerationApiClient.cs
-
+    Authentication/ 
+      Services/ 
+    Home/ 
+    Posts/  
+    Moderation/ 
+      Components/ 
+      Services/  
   Shared/
-    Layout/
-      MainLayout.razor
-      NavMenu.razor
-    Components/
-
-  Pages/
-    NotFound.razor
-
+    Layout/ 
+    Components/ 
+  Pages/  
   wwwroot/
     index.html
-    appsettings.json
-
+    appsettings.json 
   _Imports.razor
   App.razor
   Program.cs
@@ -503,7 +424,6 @@ Sayyit.Web/
 ### Contracts, Presentation Models, and AutoMapper
 - Keep shared API/frontend request and response DTOs in `Sayyit.Contracts`, following the existing DTO guidance.
 - Do not duplicate shared DTOs inside API or Web feature folders.
-- Do not expose EF entities as API contracts.
 - Reuse shared DTOs in Web components where appropriate.
 - Add feature-local presentation models only when the UI needs distinct presentation state or behavior; do not create one-to-one DTO copies without a concrete benefit.
 - Do not add UI-only state to shared contracts merely to avoid a presentation model.
