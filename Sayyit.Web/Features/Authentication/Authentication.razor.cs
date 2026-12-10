@@ -70,6 +70,10 @@ public partial class Authentication
                 }
             }
         }
+        catch (HttpRequestException ex)
+        {
+            Console.Error.WriteLine($"[AuthSync] User sync request failed: {ex.Message}");
+        }
         catch (AccessTokenNotAvailableException ex)
         {
             ex.Redirect();

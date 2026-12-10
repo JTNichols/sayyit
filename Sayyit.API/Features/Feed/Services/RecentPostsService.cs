@@ -1,0 +1,68 @@
+using Microsoft.EntityFrameworkCore;
+using Sayyit.API.Features.Feed.Persistence;
+using Sayyit.API.Services;
+using PostContract = Sayyit.Contracts.Content.Posts.Post;
+
+namespace Sayyit.API.Features.Feed.Services;
+
+public sealed class RecentPostsService(
+    SayyitDbContext sayyitDbContext,
+    FeedDbContext feedDbContext)
+{
+    private readonly SayyitDbContext _sayyitDbContext = sayyitDbContext;
+    private readonly FeedDbContext _feedDbContext = feedDbContext;
+
+    /// <summary>
+    /// Gets the most recent posts for the authenticated Sayyit user resolved from tenant and Entra object identifiers.
+    /// </summary>
+    public async Task<IReadOnlyList<PostContract>> GetRecentPostsForCurrentUserAsync(
+        Guid entraObjectId,
+        Guid tenantId,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        if (entraObjectId == Guid.Empty)
+        {
+            throw new ArgumentException("Value cannot be empty.", nameof(entraObjectId));
+        }
+
+        if (tenantId == Guid.Empty)
+        {
+            throw new ArgumentException("Value cannot be empty.", nameof(tenantId));
+        }
+
+        if (limit <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit), "Limit must be greater than zero.");
+        }
+
+        var userId = await _sayyitDbContext.Users
+            .AsNoTracking()
+            .Where(user => user.TenantId == tenantId && user.EntraObjectId == entraObjectId)
+            .Select(user => user.UserId)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (userId == Guid.Empty)
+        {
+            return [];
+        }
+
+        var posts = await _feedDbContext.Posts
+            .AsNoTracking()
+            .Where(post => post.UserId == userId && !post.IsDeleted)
+            .OrderByDescending(post => post.CreatedUtc)
+            .Take(limit)
+            .Select(post => new PostContract
+            {
+                PostId = post.PostId,
+                UserId = post.UserId,
+                Body = post.Body,
+                CreatedUtc = post.CreatedUtc,
+                UpdatedUtc = post.UpdatedUtc,
+                IsDeleted = post.IsDeleted
+            })
+            .ToListAsync(cancellationToken);
+
+        return posts;
+    }
+}

@@ -59,18 +59,19 @@
     <Folder Include="Properties" />
     <Folder Include="auth\" />
     <Folder Include="auth\Tables\" />
-    <Folder Include="Security\" />
     <Folder Include="Scripts" />
     <Folder Include="Scripts\TestData" />
+    <Folder Include="content" />
+    <Folder Include="content\Tables" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="auth\Tables\Users.sql" />
     <Build Include="auth\Tables\UserStatusHistory.sql" />
     <Build Include="auth\Tables\UserBlock.sql" />
     <Build Include="auth\Tables\UserBan.sql" />
-    <Build Include="Security\auth.sql" />
-    <Build Include="Security\content.sql" />
-    <Build Include="auth\Tables\Posts.sql" />
+    <Build Include="content\content_schema.sql" />
+    <Build Include="auth\auth_schema.sql" />
+    <Build Include="content\Tables\Posts.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\TestData\100Posts.PostDeploy.sql" />

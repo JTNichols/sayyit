@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Sayyit.Web.Features.Feed.Services;
 using Sayyit.Web.Services;
 
 namespace Sayyit.Web
@@ -13,10 +14,12 @@ namespace Sayyit.Web
             builder.RootComponents.Add<HeadOutlet>("head::after");
 
             var environment = builder.HostEnvironment.Environment;
-            var currentHost = new Uri(builder.HostEnvironment.BaseAddress).Host;
+            var hostUri = new Uri(builder.HostEnvironment.BaseAddress);
+            var currentHost = hostUri.Host;
               
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
             builder.Services.AddScoped<ApiAuthorizationMessageHandler>();
+            builder.Services.AddScoped<FeedService>();
 
             var configuredAuthority = builder.Configuration["AzureAd:Authority"];
             var configuredClientId = builder.Configuration["AzureAd:ClientId"];
@@ -44,7 +47,9 @@ namespace Sayyit.Web
             var apiBaseUrl = builder.Configuration["Api:BaseUrl"];
             if (string.Equals(currentHost, "localhost", StringComparison.OrdinalIgnoreCase))
             {
-                apiBaseUrl = "https://localhost:5601";
+                apiBaseUrl = string.Equals(hostUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+                    ? "http://localhost:5600"
+                    : "https://localhost:5601";
             }
 
             if (string.IsNullOrWhiteSpace(apiBaseUrl))
