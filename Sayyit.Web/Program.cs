@@ -14,7 +14,8 @@ namespace Sayyit.Web
             builder.RootComponents.Add<HeadOutlet>("head::after");
 
             var environment = builder.HostEnvironment.Environment;
-            var currentHost = new Uri(builder.HostEnvironment.BaseAddress).Host;
+            var hostUri = new Uri(builder.HostEnvironment.BaseAddress);
+            var currentHost = hostUri.Host;
               
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
             builder.Services.AddScoped<ApiAuthorizationMessageHandler>();
@@ -46,7 +47,9 @@ namespace Sayyit.Web
             var apiBaseUrl = builder.Configuration["Api:BaseUrl"];
             if (string.Equals(currentHost, "localhost", StringComparison.OrdinalIgnoreCase))
             {
-                apiBaseUrl = "https://localhost:5601";
+                apiBaseUrl = string.Equals(hostUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+                    ? "http://localhost:5600"
+                    : "https://localhost:5601";
             }
 
             if (string.IsNullOrWhiteSpace(apiBaseUrl))
