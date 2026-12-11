@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using System.Globalization;
-using PostContract = Sayyit.Contracts.Content.Posts.Post;
+using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
-namespace Sayyit.Web.Features.Content.Posts
+namespace Sayyit.Web.Features.Posts
 {
     public partial class Post
     {

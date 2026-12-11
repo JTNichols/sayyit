@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Sayyit.Web.Features.Feed.Services;
-using PostContract = Sayyit.Contracts.Content.Posts.Post;
+using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.Web.Features.Feed;
 

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Sayyit.Contracts.Content.Posts;
+using Sayyit.Contracts.Features.Posts;
 
 namespace Sayyit.API.Controllers;
 

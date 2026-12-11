@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Content\" />
+    <Folder Include="Shared\Models\" />
   </ItemGroup>
 
 </Project>

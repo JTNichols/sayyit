@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Sayyit.Contracts.Content.Posts
+namespace Sayyit.Contracts.Features.Posts
 {
     public class Post
     {
