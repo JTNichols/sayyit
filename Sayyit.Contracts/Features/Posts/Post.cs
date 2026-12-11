@@ -15,5 +15,7 @@ namespace Sayyit.Contracts.Features.Posts
         public DateTime? UpdatedUtc { get; set; }
 
         public bool IsDeleted { get; set; }
+
+        public int LeftRightScore { get; set; }
     }
 }

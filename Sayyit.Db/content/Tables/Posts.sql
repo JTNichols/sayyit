@@ -3,7 +3,7 @@
     [PostId] BIGINT IDENTITY(1, 1) NOT NULL,
     [UserId] UNIQUEIDENTIFIER NOT NULL,
     [Body] NVARCHAR(MAX) NOT NULL,
-    [Score] INT NOT NULL CONSTRAINT [DF_Posts_Score] DEFAULT (0),
+    [LeftRightScore] INT NOT NULL CONSTRAINT [DF_Posts_LeftRightScore] DEFAULT (0),
 
     [CreatedUtc] DATETIME2(7) NOT NULL
         CONSTRAINT [DF_Posts_CreatedUtc]
@@ -22,9 +22,9 @@
         FOREIGN KEY ([UserId])
         REFERENCES [auth].[Users] ([UserId]),
 
-    CONSTRAINT [CK_Posts_Score_Range]
-        CHECK ([Score] BETWEEN -1 AND 1),
+    CONSTRAINT [CK_Posts_LeftRightScore_Range]
+        CHECK ([LeftRightScore] BETWEEN -1 AND 1),
 
     CONSTRAINT [CK_Posts_Body_Length]
-        CHECK (DATALENGTH([Body]) BETWEEN 2 AND 10000)
+        CHECK (DATALENGTH([Body]) BETWEEN 1 AND 10000)
 );
