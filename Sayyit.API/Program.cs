@@ -113,6 +113,7 @@ builder.Services.AddDbContext<PostDbContext>(options =>
 });
 builder.Services.AddScoped<BootstrapService>();
 builder.Services.AddScoped<RecentPostsService>();
+builder.Services.AddScoped<DetailService>();
 builder.Services.AddScoped<CreatePostService>();
 
 builder.Services

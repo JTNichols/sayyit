@@ -67,6 +67,11 @@ namespace Sayyit.Web
             })
             .AddHttpMessageHandler<ApiAuthorizationMessageHandler>();
 
+            builder.Services.AddHttpClient("ApiAnonymousClient", client =>
+            {
+                client.BaseAddress = apiBaseAddress;
+            });
+
             Console.WriteLine($"Client Hosting Environment: {builder.HostEnvironment.Environment}");
             Console.WriteLine($"Sayyit configuration ClientId: {builder.Configuration["AzureAd:ClientId"]}");
             Console.WriteLine($"Sayyit API scope: {builder.Configuration["Api:Scope"]}");

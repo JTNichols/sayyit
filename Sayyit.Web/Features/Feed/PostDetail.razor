@@ -1,0 +1,21 @@
+@page "/detail/{postID:long}"
+@using Sayyit.Web.Features.Posts
+
+<section aria-label="Post detail">
+    @if (IsLoading)
+    {
+        <p>Loading post...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <p role="alert">@ErrorMessage</p>
+    }
+    else if (PostModel is null)
+    {
+        <p>Post not found.</p>
+    }
+    else
+    {
+        <Post PostModel="PostModel" />
+    }
+</section>
