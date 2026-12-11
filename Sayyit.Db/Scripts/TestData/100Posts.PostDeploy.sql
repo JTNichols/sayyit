@@ -57,7 +57,7 @@ BEGIN TRY
         END;
 
         INSERT INTO [content].[Posts] ([UserId], [Body], [LeftRightScore])
-        VALUES (@UserId, @Body, @PostLeftRightScore;
+        VALUES (@UserId, @Body, @PostLeftRightScore);
 
         SET @PostNumber += 1;
     END;
