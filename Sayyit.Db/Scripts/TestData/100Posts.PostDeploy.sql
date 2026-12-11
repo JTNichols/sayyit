@@ -23,6 +23,7 @@ DECLARE @PostNumber INT = 0;
 DECLARE @BodyLength INT;
 DECLARE @CharacterIndex INT;
 DECLARE @Body NVARCHAR(1000);
+DECLARE @PostLeftRightScore INT;
 DECLARE @UserId UNIQUEIDENTIFIER;
 
 BEGIN TRY
@@ -32,7 +33,8 @@ BEGIN TRY
     BEGIN
         -- Select an existing user to satisfy FK_Posts_Users.
         SELECT TOP (1)
-            @UserId = [UserId]
+            @UserId = [UserId],
+            @PostLeftRightScore = [LeftRightScore]
         FROM [auth].[Users]
         ORDER BY NEWID();
 
@@ -51,10 +53,11 @@ BEGIN TRY
                 );
 
             SET @Body = @Body + SUBSTRING(@Alphabet, @CharacterIndex, 1);
+            SET @PostLeftRightScore = @PostLeftRightScore * 0.1;
         END;
 
-        INSERT INTO [content].[Posts] ([UserId], [Body])
-        VALUES (@UserId, @Body);
+        INSERT INTO [content].[Posts] ([UserId], [Body], [LeftRightScore])
+        VALUES (@UserId, @Body, @PostLeftRightScore);
 
         SET @PostNumber += 1;
     END;

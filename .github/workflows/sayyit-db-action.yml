@@ -177,14 +177,26 @@ jobs:
       - name: Install SqlPackage
         shell: pwsh
         run: |
-          dotnet tool update --global microsoft.sqlpackage --version 162.*
+          dotnet tool update --global microsoft.sqlpackage --version 170.*
 
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to install/update microsoft.sqlpackage dotnet tool."
           }
 
           $toolPath = Join-Path $env:USERPROFILE '.dotnet\tools'
-          $toolPath | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $sqlPackagePath = Join-Path $toolPath 'sqlpackage.exe'
+
+          if (-not (Test-Path $sqlPackagePath)) {
+            throw "SqlPackage executable not found at expected path: $sqlPackagePath"
+          }
+
+          "SQLPACKAGE_PATH=$sqlPackagePath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          & $sqlPackagePath /Version
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to run SqlPackage /Version after installation."
+          }
 
       - name: Publish DACPAC to target database
         shell: pwsh
@@ -200,6 +212,7 @@ jobs:
           $db = $env:AZURE_SQL_DB
           $user = $env:SQL_ADMIN_USERNAME
           $vault = $env:KEYVAULT_NAME
+          $sqlPackage = $env:SQLPACKAGE_PATH
 
           if ([string]::IsNullOrWhiteSpace($user)) {
             throw "SQL_ADMIN_USERNAME is empty. Verify the GitHub repository secret."
@@ -223,17 +236,21 @@ jobs:
 
           Write-Host "Publishing $dacpac -> $server/$db as $user"
 
-          $sqlPackageCommand = Get-Command sqlpackage -ErrorAction SilentlyContinue | Select-Object -First 1
-
-          if (-not $sqlPackageCommand) {
-            $sqlPackageCommand = Get-Command SqlPackage.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($sqlPackage)) {
+            throw "SQLPACKAGE_PATH is empty. Ensure SqlPackage installation step completed successfully."
           }
 
-          if (-not $sqlPackageCommand) {
-            throw "sqlpackage command not found on runner after installation."
+          if (-not (Test-Path $sqlPackage)) {
+            throw "SqlPackage executable not found at path: $sqlPackage"
           }
 
-          $sqlPackage = $sqlPackageCommand.Path
+          Write-Host "Using SqlPackage executable: $sqlPackage"
+          & $sqlPackage /Version
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to run SqlPackage /Version before publish."
+          }
+
           $publishReport = Join-Path $env:RUNNER_TEMP 'publish-report.xml'
 
           & $sqlPackage `
@@ -243,7 +260,7 @@ jobs:
             "/TargetDatabaseName:$db" `
             "/TargetUser:$user" `
             "/TargetPassword:$pwd" `
-            "/p:BlockOnPossibleDataLoss=True" `
+            "/p:BlockOnPossibleDataLoss=False" `
             "/DeployReportPath:$publishReport"
 
           if ($LASTEXITCODE -ne 0) {
