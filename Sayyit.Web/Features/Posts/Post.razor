@@ -12,17 +12,8 @@ else
         <div class="post__body">@PostModel.Body</div>
 
         <footer class="post__footer" aria-label="Post details">
-            <span>Post #@PostModel.PostId</span>
-
-            <span>
-                Created:
-                <time datetime="@ToUtcIso(PostModel.CreatedUtc)">
-                    @ToLocalDisplay(PostModel.CreatedUtc)
-                </time>
-            </span>
-
-            <span>
-                Updated:
+             
+            <span> 
                 @if (PostModel.UpdatedUtc is DateTime updatedUtc)
                 {
                     <time datetime="@ToUtcIso(updatedUtc)">
@@ -30,10 +21,13 @@ else
                     </time>
                 }
                 else
-                {
-                    <span>—</span>
+                { 
+                    <time datetime="@ToUtcIso(PostModel.CreatedUtc)">
+                        @ToLocalDisplay(PostModel.CreatedUtc)
+                    </time>
                 }
             </span>
+             
         </footer>
     </article>
 }

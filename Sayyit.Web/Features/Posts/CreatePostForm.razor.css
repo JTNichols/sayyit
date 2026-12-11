@@ -22,7 +22,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.50rem;
 }
 
 .create-post-form__close {
@@ -34,8 +34,10 @@
     cursor: pointer;
 }
 
-.create-post-form__body {
+::deep .create-post-form__body {
+    display: block;
     width: 100%;
+    box-sizing: border-box;
     min-height: 8rem;
     margin-bottom: 0.75rem;
     border: 1px solid #d8dee6;

@@ -25,6 +25,7 @@ public partial class CreatePostForm
     private async Task HandleSubmitAsync()
     {
         ErrorMessage = null;
+        var shouldClose = false;
 
         var trimmedBody = Draft.Body?.Trim();
         if (string.IsNullOrWhiteSpace(trimmedBody))
@@ -47,7 +48,7 @@ public partial class CreatePostForm
             }
 
             await OnPosted.InvokeAsync(createdPost);
-            await CloseAsync();
+            shouldClose = true;
         }
         catch (AccessTokenNotAvailableException ex)
         {
@@ -60,6 +61,11 @@ public partial class CreatePostForm
         finally
         {
             IsSubmitting = false;
+        }
+
+        if (shouldClose)
+        {
+            await CloseAsync();
         }
     }
 
