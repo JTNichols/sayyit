@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@inject Microsoft.AspNetCore.Components.WebAssembly.Hosting.IWebAssemblyHostEnvironment HostEnvironment
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -6,8 +8,22 @@
 
     <main>
         <div class="top-row px-4">
+            @if (HostEnvironment.Environment != "Production")
+            {
+                <span class="me-2">Environment: @HostEnvironment.Environment</span>
+            }
             <LoginDisplay />
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <div class="overflow-menu">
+                <button type="button" class="overflow-menu-button" title="Menu" aria-label="Open menu" @onclick="ToggleOverflowMenu">
+                    <span aria-hidden="true">⋯</span>
+                </button>
+                @if (isOverflowMenuOpen)
+                {
+                    <div class="overflow-menu-items">
+                        <NavLink href="/About" @onclick="CloseOverflowMenu">About</NavLink>
+                    </div>
+                }
+            </div>
         </div>
 
         <article class="content px-4">
