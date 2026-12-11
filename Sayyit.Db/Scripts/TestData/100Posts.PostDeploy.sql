@@ -34,7 +34,7 @@ BEGIN TRY
         -- Select an existing user to satisfy FK_Posts_Users.
         SELECT TOP (1)
             @UserId = [UserId],
-            @PostLeftRightScore = [LeftRightScore]
+            @PostLeftRightScore = [LeftRightScore] * 0.1
         FROM [auth].[Users]
         ORDER BY NEWID();
 
@@ -57,7 +57,7 @@ BEGIN TRY
         END;
 
         INSERT INTO [content].[Posts] ([UserId], [Body], [LeftRightScore])
-        VALUES (@UserId, @Body, @PostLeftRightScore);
+        VALUES (@UserId, @Body, @PostLeftRightScore;
 
         SET @PostNumber += 1;
     END;

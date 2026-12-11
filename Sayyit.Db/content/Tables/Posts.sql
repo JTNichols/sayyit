@@ -3,7 +3,7 @@
     [PostId] BIGINT IDENTITY(1, 1) NOT NULL,
     [UserId] UNIQUEIDENTIFIER NOT NULL,
     [Body] NVARCHAR(MAX) NOT NULL,
-    [LeftRightScore] INT NOT NULL CONSTRAINT [DF_Posts_LeftRightScore] DEFAULT (0),
+    [LeftRightScore] DECIMAL(5,4) NOT NULL CONSTRAINT [DF_Posts_LeftRightScore] DEFAULT (0),
 
     [CreatedUtc] DATETIME2(7) NOT NULL
         CONSTRAINT [DF_Posts_CreatedUtc]
