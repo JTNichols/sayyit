@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Posts\" />
     <Folder Include="wwwroot\sample-data\" />
   </ItemGroup>
 

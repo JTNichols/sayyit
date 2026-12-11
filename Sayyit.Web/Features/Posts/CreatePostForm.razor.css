@@ -1,0 +1,50 @@
+.create-post-form__overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+}
+
+.create-post-form__modal {
+    width: min(720px, 100%);
+    padding: 1rem;
+    border: 1px solid #d8dee6;
+    border-radius: 0.75rem;
+    background: #2f333a;
+    color: #ffffff;
+}
+
+.create-post-form__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.create-post-form__close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.create-post-form__body {
+    width: 100%;
+    min-height: 8rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #d8dee6;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    resize: vertical;
+}
+
+.create-post-form__actions {
+    display: flex;
+    justify-content: flex-end;
+}
