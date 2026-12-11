@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sayyit.API.Features.Feed.Services;
-using PostContract = Sayyit.Contracts.Content.Posts.Post;
+using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.API.Controllers;
 

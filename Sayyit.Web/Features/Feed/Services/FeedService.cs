@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using PostContract = Sayyit.Contracts.Content.Posts.Post;
+using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.Web.Features.Feed.Services;
 

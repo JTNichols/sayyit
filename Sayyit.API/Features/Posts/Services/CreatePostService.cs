@@ -1,0 +1,74 @@
+using Microsoft.EntityFrameworkCore;
+using Sayyit.API.Features.Posts.Persistence;
+using Post = Sayyit.Contracts.Features.Posts.Post;
+
+namespace Sayyit.API.Features.Posts.Services;
+
+public sealed class CreatePostService(PostDbContext postDbContext)
+{
+    private readonly PostDbContext _postDbContext = postDbContext;
+
+    /// <summary>
+    /// Creates a new post for the authenticated user resolved from tenant and Entra object identifiers.
+    /// </summary>
+    public async Task<Post?> CreateForCurrentUserAsync(
+        Guid entraObjectId,
+        Guid tenantId,
+        string? body,
+        CancellationToken cancellationToken)
+    {
+        if (entraObjectId == Guid.Empty)
+        {
+            throw new ArgumentException("Value cannot be empty.", nameof(entraObjectId));
+        }
+
+        if (tenantId == Guid.Empty)
+        {
+            throw new ArgumentException("Value cannot be empty.", nameof(tenantId));
+        }
+
+        var normalizedBody = NormalizeBody(body);
+
+        var userId = await _postDbContext.Users
+            .AsNoTracking()
+            .Where(user => user.TenantId == tenantId && user.EntraObjectId == entraObjectId)
+            .Select(user => user.UserId)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (userId == Guid.Empty)
+        {
+            return null;
+        }
+
+        var utcNow = DateTime.UtcNow;
+        var post = new Post
+        {
+            UserId = userId,
+            Body = normalizedBody,
+            CreatedUtc = utcNow,
+            UpdatedUtc = null,
+            IsDeleted = false
+        };
+
+        _postDbContext.Posts.Add(post);
+        await _postDbContext.SaveChangesAsync(cancellationToken);
+
+        return post;
+    }
+
+    private static string NormalizeBody(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            throw new ArgumentException("Body is required.", nameof(body));
+        }
+
+        var normalizedBody = body.Trim();
+        if (normalizedBody.Length is < 1 or > 1000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(body), "Body must be between 1 and 1000 characters after trimming.");
+        }
+
+        return normalizedBody;
+    }
+}

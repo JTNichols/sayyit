@@ -1,11 +1,14 @@
 ﻿@page "/"
 @using Sayyit.Web.Features.Feed
+@using Sayyit.Web.Features.Posts
 
 <PageTitle>Home</PageTitle>
 
 <AuthorizeView>
     <Authorized>
-        <h1>Hello, world 000</h1>
+        <button type="button" @onclick="OpenCreatePostForm">New Post</button>
+        <CreatePostForm IsOpen="@IsCreatePostFormOpen" OnClose="CloseCreatePostForm" />
+        <h1>Hello, worl 111</h1>
         <Feed />
     </Authorized>
     <NotAuthorized>

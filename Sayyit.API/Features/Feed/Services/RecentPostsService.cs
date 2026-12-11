@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sayyit.API.Features.Feed.Persistence;
 using Sayyit.API.Services;
-using PostContract = Sayyit.Contracts.Content.Posts.Post;
+using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.API.Features.Feed.Services;
 

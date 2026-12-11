@@ -7,6 +7,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.Data.SqlClient;
 using Sayyit.API.Features.Feed.Persistence;
 using Sayyit.API.Features.Feed.Services;
+using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.API.Features.Posts.Services;
 using Sayyit.API.Infrastructure.Errors;
 using Sayyit.API.Services;
 
@@ -99,8 +101,19 @@ builder.Services.AddDbContext<FeedDbContext>(options =>
 
     options.UseSqlServer(connectionString);
 });
+builder.Services.AddDbContext<PostDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("SayyitDb");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException("Connection string 'ConnectionStrings:SayyitDb' is not configured.");
+    }
+
+    options.UseSqlServer(connectionString);
+});
 builder.Services.AddScoped<BootstrapService>();
 builder.Services.AddScoped<RecentPostsService>();
+builder.Services.AddScoped<CreatePostService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

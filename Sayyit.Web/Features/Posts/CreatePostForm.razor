@@ -1,0 +1,26 @@
+@if (!IsOpen)
+{
+    return;
+}
+
+<div class="create-post-form__overlay" @onclick="HandleOverlayClickAsync">
+    <section class="create-post-form__modal" aria-label="Create post" @onclick:stopPropagation="true">
+        <header class="create-post-form__header">
+            <h2>Write a new post</h2>
+            <button type="button" class="create-post-form__close" aria-label="Close" @onclick="CloseAsync">×</button>
+        </header>
+
+        <EditForm Model="Draft" OnValidSubmit="HandleSubmitAsync">
+            <InputTextArea class="create-post-form__body" @bind-Value="Draft.Body" />
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <p role="alert">@ErrorMessage</p>
+            }
+
+            <div class="create-post-form__actions">
+                <button type="submit" disabled="@IsSubmitting">Post</button>
+            </div>
+        </EditForm>
+    </section>
+</div>
