@@ -110,7 +110,12 @@ jobs:
             throw "Invalid blazor.webassembly.fingerprint.js reference remains."
           }
 
-          if ($html -notmatch '_framework/blazor\.webassembly\.[^"]+\.js') {
+          # .NET 11 publishes an unfingerprinted script src and resolves it to the fingerprinted file via the import map.
+          $directFingerprint = $html -match '_framework/blazor\.webassembly\.[^"./]+\.js'
+          $importMapFingerprint = ($html -match '<script type="importmap">') -and
+            ($html -match 'blazor\.webassembly\.[^"./]+\.js')
+
+          if (-not ($directFingerprint -or $importMapFingerprint)) {
             throw "Published index.html has no resolved fingerprinted Blazor boot script."
           }
 
