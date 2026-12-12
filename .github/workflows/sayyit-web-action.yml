@@ -123,7 +123,7 @@ jobs:
           }
 
           $requiredPatterns = @(
-            'blazor.webassembly.*.js',
+            'blazor.webassembly*.js',
             'dotnet.*.js',
             'dotnet.runtime.*.js',
             'dotnet.native.*.js',
@@ -200,7 +200,7 @@ jobs:
             }
 
             $requiredPatterns = @(
-              'wwwroot/_framework/blazor.webassembly.*.js',
+              'wwwroot/_framework/blazor.webassembly*.js',
               'wwwroot/_framework/dotnet.*.js',
               'wwwroot/_framework/dotnet.runtime.*.js',
               'wwwroot/_framework/dotnet.native.*.js',
