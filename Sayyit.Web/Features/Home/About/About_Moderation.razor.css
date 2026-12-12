@@ -1,0 +1,78 @@
+/* CSS for About_Moderation component */
+.about-moderation {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    line-height: 1.65;
+    color: #1f2933;
+}
+
+    .about-moderation h1 {
+        font-size: 1.9rem;
+        line-height: 1.25;
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 4px solid transparent;
+        border-image: linear-gradient(to right, #1d4ed8 0%, #9ca3af 50%, #dc2626 100%) 1;
+    }
+
+    .about-moderation h2 {
+        font-size: 1.3rem;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .about-moderation p,
+    .about-moderation li {
+        font-size: 1rem;
+    }
+
+    .about-moderation ul,
+    .about-moderation ol {
+        padding-left: 1.5rem;
+    }
+
+    .about-moderation li {
+        margin-bottom: 0.6rem;
+    }
+
+    .about-moderation .formula {
+        margin: 0.6rem 0;
+        padding: 0.6rem 1rem;
+        font-family: "Cambria Math", "Times New Roman", serif;
+        font-size: 1.1rem;
+        background: #f3f4f6;
+        border-left: 4px solid #9ca3af;
+        border-radius: 4px;
+        overflow-x: auto;
+    }
+
+    .about-moderation .side {
+        display: inline-block;
+        padding: 0 0.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.9em;
+        border: 1px solid currentColor;
+    }
+
+    .about-moderation .side-left {
+        color: #1d4ed8;
+        background: #eff6ff;
+    }
+
+    .about-moderation .side-middle {
+        color: #4b5563;
+        background: #f3f4f6;
+    }
+
+    .about-moderation .side-right {
+        color: #b91c1c;
+        background: #fef2f2;
+    }
+
+@media (max-width: 600px) {
+    .about-moderation h1 {
+        font-size: 1.5rem;
+    }
+}
