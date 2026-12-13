@@ -18,9 +18,22 @@ public sealed class DetailService(FeedDbContext feedDbContext)
             throw new ArgumentOutOfRangeException(nameof(postId), "Post id must be greater than zero.");
         }
 
-        return await _feedDbContext.Posts
+        var result = await _feedDbContext.Posts
             .AsNoTracking()
             .Where(post => post.PostId == postId && !post.IsDeleted)
+            .Join(
+                _feedDbContext.Users.AsNoTracking(),
+                post => post.UserId,
+                user => user.UserId,
+                (post, user) => new { Post = post, user.DisplayName })
             .SingleOrDefaultAsync(cancellationToken);
+
+        if (result is null)
+        {
+            return null;
+        }
+
+        result.Post.AuthorDisplayName = result.DisplayName;
+        return result.Post;
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.Contracts.Features.Posts;
 using Post = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.API.Features.Posts.Services;
@@ -15,6 +16,7 @@ public sealed class CreatePostService(PostDbContext postDbContext)
         Guid entraObjectId,
         Guid tenantId,
         string? body,
+        PostSide side,
         CancellationToken cancellationToken)
     {
         if (entraObjectId == Guid.Empty)
@@ -27,15 +29,20 @@ public sealed class CreatePostService(PostDbContext postDbContext)
             throw new ArgumentException("Value cannot be empty.", nameof(tenantId));
         }
 
+        if (!Enum.IsDefined(side))
+        {
+            throw new ArgumentOutOfRangeException(nameof(side), "Side must be Left, Middle, or Right.");
+        }
+
         var normalizedBody = NormalizeBody(body);
 
-        var userId = await _postDbContext.Users
+        var user = await _postDbContext.Users
             .AsNoTracking()
             .Where(user => user.TenantId == tenantId && user.EntraObjectId == entraObjectId)
-            .Select(user => user.UserId)
+            .Select(user => new { user.UserId, user.DisplayName })
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (userId == Guid.Empty)
+        if (user is null || user.UserId == Guid.Empty)
         {
             return null;
         }
@@ -43,8 +50,10 @@ public sealed class CreatePostService(PostDbContext postDbContext)
         var utcNow = DateTime.UtcNow;
         var post = new Post
         {
-            UserId = userId,
+            UserId = user.UserId,
+            AuthorDisplayName = user.DisplayName,
             Body = normalizedBody,
+            Side = side,
             CreatedUtc = utcNow,
             UpdatedUtc = null,
             IsDeleted = false

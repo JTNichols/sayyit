@@ -4,6 +4,11 @@ Like Reddit and X, but users are given left/right scores that allow them to be t
 No hidden algorithms (or hidden elites) determinine what is seen.  
 You can choose to see only left, only right, or a mix of both. A true town square.  
   
+## Post API side
+Post creation accepts an optional numeric `side`: `-1` for Left, `0` for Middle, or `1` for Right. Omitted values default to Middle; invalid values return HTTP 400. Post creation, detail, and recent-post responses include the stored `side`. This value is distinct from `LeftRightScore`.
+
+Deploy the existing database schema update adding `content.Posts.Side` before deploying an API version that reads or writes it.
+
 ## Post Scoring
 Posts are scored on a left/right scale based upon responses. If a post receives more left responses, it will be scored more left. If it receives more right responses, it will be scored more right.  
 The equation for a post's score is:  

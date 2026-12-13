@@ -4,16 +4,10 @@
     [UserId] UNIQUEIDENTIFIER NOT NULL,
     [Body] NVARCHAR(MAX) NOT NULL,
     [LeftRightScore] DECIMAL(5,4) NOT NULL CONSTRAINT [DF_Posts_LeftRightScore] DEFAULT (0),
-
-    [CreatedUtc] DATETIME2(7) NOT NULL
-        CONSTRAINT [DF_Posts_CreatedUtc]
-        DEFAULT (SYSUTCDATETIME()),
-
+    [Side] SMALLINT NOT NULL CONSTRAINT [DF_Posts_Side] DEFAULT (0),
+    [CreatedUtc] DATETIME2(7) NOT NULL CONSTRAINT [DF_Posts_CreatedUtc] DEFAULT (SYSUTCDATETIME()),
     [UpdatedUtc] DATETIME2(7) NULL,
-
-    [IsDeleted] BIT NOT NULL
-        CONSTRAINT [DF_Posts_IsDeleted]
-        DEFAULT (0),
+    [IsDeleted] BIT NOT NULL CONSTRAINT [DF_Posts_IsDeleted] DEFAULT (0),
 
     CONSTRAINT [PK_Posts]
         PRIMARY KEY CLUSTERED ([PostId]),
@@ -24,6 +18,9 @@
 
     CONSTRAINT [CK_Posts_LeftRightScore_Range]
         CHECK ([LeftRightScore] BETWEEN -1 AND 1),
+
+    CONSTRAINT [CK_Posts_Side_Values]
+        CHECK ([Side] IN (-1, 0, 1)),
 
     CONSTRAINT [CK_Posts_Body_Length]
         CHECK (DATALENGTH([Body]) BETWEEN 1 AND 10000)

@@ -36,27 +36,29 @@ public sealed class RecentPostsService(
             throw new ArgumentOutOfRangeException(nameof(limit), "Limit must be greater than zero.");
         }
 
-        var userId = await _sayyitDbContext.Users
+        var user = await _sayyitDbContext.Users
             .AsNoTracking()
             .Where(user => user.TenantId == tenantId && user.EntraObjectId == entraObjectId)
-            .Select(user => user.UserId)
+            .Select(user => new { user.UserId, user.DisplayName })
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (userId == Guid.Empty)
+        if (user is null || user.UserId == Guid.Empty)
         {
             return [];
         }
 
         var posts = await _feedDbContext.Posts
             .AsNoTracking()
-            .Where(post => post.UserId == userId && !post.IsDeleted)
+            .Where(post => post.UserId == user.UserId && !post.IsDeleted)
             .OrderByDescending(post => post.CreatedUtc)
             .Take(limit)
             .Select(post => new PostContract
             {
                 PostId = post.PostId,
                 UserId = post.UserId,
+                AuthorDisplayName = user.DisplayName,
                 Body = post.Body,
+                Side = post.Side,
                 CreatedUtc = post.CreatedUtc,
                 UpdatedUtc = post.UpdatedUtc,
                 IsDeleted = post.IsDeleted
