@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sayyit.API.Features.Users.Services;
 using Sayyit.API.Services;
 using Sayyit.Contracts.User;
 
@@ -11,10 +12,33 @@ namespace Sayyit.API.Controllers;
 [Authorize]
 public sealed class UserController(
     BootstrapService bootstrapService,
+    CurrentUserScoreService currentUserScoreService,
     ILogger<UserController> logger) : ControllerBase
 {
     private readonly BootstrapService _bootstrapService = bootstrapService;
+    private readonly CurrentUserScoreService _currentUserScoreService = currentUserScoreService;
     private readonly ILogger<UserController> _logger = logger;
+
+    [HttpGet("score")]
+    public async Task<ActionResult<CurrentUserScore>> GetScoreAsync(CancellationToken cancellationToken)
+    {
+        var entraObjectIdClaim = GetClaimValue(User, "oid", "sub");
+        var tenantIdClaim = GetClaimValue(User, "tid");
+
+        if (!Guid.TryParse(entraObjectIdClaim, out var entraObjectId) || !Guid.TryParse(tenantIdClaim, out var tenantId))
+        {
+            _logger.LogWarning("Authenticated token is missing valid oid/tid claims for user score retrieval.");
+            return Forbid();
+        }
+
+        var score = await _currentUserScoreService.GetScoreAsync(entraObjectId, tenantId, cancellationToken);
+        if (score is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new CurrentUserScore { LeftRightScore = score.Value });
+    }
 
     [HttpPost("bootstrap")]
     public async Task<IActionResult> BootstrapAsync([FromBody] UserBootstrap request, CancellationToken cancellationToken)

@@ -12,6 +12,10 @@ public partial class CreatePostForm
 
     [Parameter] public bool IsOpen { get; set; }
 
+    [Parameter, EditorRequired] public PostSide InitialSide { get; set; }
+
+    [Parameter] public string? InitialSideWarning { get; set; }
+
     [Parameter] public EventCallback OnClose { get; set; }
 
     [Parameter] public EventCallback<PostContract> OnPosted { get; set; }
@@ -21,6 +25,37 @@ public partial class CreatePostForm
     private string? ErrorMessage { get; set; }
 
     private CreatePostRequest Draft { get; set; } = new();
+
+    private bool WasOpen { get; set; }
+
+    private int SelectedSideIndex => Draft.Side switch
+    {
+        PostSide.Left => 0,
+        PostSide.Middle => 1,
+        PostSide.Right => 2,
+        _ => throw new InvalidOperationException("The selected post side is invalid.")
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !WasOpen)
+        {
+            if (!Enum.IsDefined(InitialSide))
+            {
+                throw new ArgumentOutOfRangeException(nameof(InitialSide));
+            }
+
+            Draft = new CreatePostRequest { Side = InitialSide };
+        }
+
+        WasOpen = IsOpen;
+    }
+
+    private void SelectLeft() => Draft.Side = PostSide.Left;
+
+    private void SelectMiddle() => Draft.Side = PostSide.Middle;
+
+    private void SelectRight() => Draft.Side = PostSide.Right;
 
     private async Task HandleSubmitAsync()
     {

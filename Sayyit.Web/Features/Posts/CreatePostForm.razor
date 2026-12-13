@@ -1,3 +1,5 @@
+@using Sayyit.Web.Shared.Components
+
 @if (!IsOpen)
 {
     return;
@@ -18,7 +20,16 @@
                 <p role="alert">@ErrorMessage</p>
             }
 
+            @if (!string.IsNullOrWhiteSpace(InitialSideWarning))
+            {
+                <p role="alert">@InitialSideWarning</p>
+            }
+
             <div class="create-post-form__actions">
+                <SideSegmentedButton Label="Post side"
+                                     FirstLabel="Left" SecondLabel="Center" ThirdLabel="Right"
+                                     SelectedIndex="@SelectedSideIndex" Disabled="@IsSubmitting"
+                                     OnFirstSelected="SelectLeft" OnSecondSelected="SelectMiddle" OnThirdSelected="SelectRight" />
                 <button type="submit" disabled="@IsSubmitting">Post</button>
             </div>
         </EditForm>

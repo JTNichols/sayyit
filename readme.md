@@ -7,6 +7,8 @@ You can choose to see only left, only right, or a mix of both. A true town squar
 ## Post API side
 Post creation accepts an optional numeric `side`: `-1` for Left, `0` for Middle, or `1` for Right. Omitted values default to Middle; invalid values return HTTP 400. Post creation, detail, and recent-post responses include the stored `side`. This value is distinct from `LeftRightScore`.
 
+The create-post form initially selects a side using the authenticated user's stored score: Left below -0.1, Center (Middle) from -0.1 through 0.1, and Right above 0.1. These thresholds apply directly to the stored -100 to 100 score. Users can change the selection before posting. The form retrieves the score through `GET api/me/score` each time it opens; if retrieval fails, it selects Center and displays a warning.
+
 Deploy the existing database schema update adding `content.Posts.Side` before deploying an API version that reads or writes it.
 
 ## Post Scoring
