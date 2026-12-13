@@ -9,6 +9,9 @@ namespace Sayyit.Web.Features.Posts
         [Parameter, EditorRequired]
         public PostContract? PostModel { get; set; }
 
+        [Parameter]
+        public bool LinkToDetail { get; set; }
+
         private static DateTime AsUtc(DateTime value) =>
             value.Kind switch
             {

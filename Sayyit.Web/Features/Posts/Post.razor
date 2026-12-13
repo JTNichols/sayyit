@@ -9,7 +9,14 @@ else
             <span class="post__user-id">@PostModel.AuthorDisplayName</span>
         </header>
 
-        <div class="post__body">@PostModel.Body</div>
+        @if (LinkToDetail)
+        {
+            <div class="post__body"><a class="post__body-link" href="@($"/detail/{PostModel.PostId}")">@PostModel.Body</a></div>
+        }
+        else
+        {
+            <div class="post__body">@PostModel.Body</div>
+        }
 
         <footer class="post__footer" aria-label="Post details">
              

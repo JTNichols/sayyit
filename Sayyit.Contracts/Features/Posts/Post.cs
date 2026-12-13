@@ -20,6 +20,6 @@ namespace Sayyit.Contracts.Features.Posts
 
         public bool IsDeleted { get; set; }
 
-        public int LeftRightScore { get; set; }
+        public decimal LeftRightScore { get; set; }
     }
 }
