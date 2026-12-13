@@ -11,36 +11,7 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : DbC
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Post>(entity =>
-        {
-            entity.ToTable("Posts", "content");
-            entity.HasKey(post => post.PostId);
-
-            entity.Property(post => post.PostId)
-                .ValueGeneratedOnAdd();
-
-            entity.Property(post => post.UserId)
-                .IsRequired();
-
-            entity.Property(post => post.Body)
-                .IsRequired();
-
-            entity.Property(post => post.Side)
-                .HasConversion<short>()
-                .IsRequired();
-
-            entity.Property(post => post.CreatedUtc)
-                .HasPrecision(7)
-                .IsRequired()
-                .HasDefaultValueSql("sysutcdatetime()");
-
-            entity.Property(post => post.UpdatedUtc)
-                .HasPrecision(7);
-
-            entity.Property(post => post.IsDeleted)
-                .IsRequired()
-                .HasDefaultValue(false);
-        });
+        modelBuilder.ApplyConfiguration(new PostConfiguration());
 
         modelBuilder.Entity<PostUserLookup>(entity =>
         {
@@ -56,6 +27,10 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : DbC
             entity.Property(user => user.TenantId)
                 .IsRequired();
 
+            entity.Property(user => user.DisplayName)
+                .HasMaxLength(100)
+                .IsRequired();
+
             entity.HasIndex(user => new { user.TenantId, user.EntraObjectId })
                 .IsUnique();
         });
@@ -69,4 +44,6 @@ public sealed class PostUserLookup
     public Guid EntraObjectId { get; set; }
 
     public Guid TenantId { get; set; }
+
+    public string DisplayName { get; set; } = string.Empty;
 }
