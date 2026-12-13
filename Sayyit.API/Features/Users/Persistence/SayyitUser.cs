@@ -14,6 +14,8 @@ public sealed class SayyitUser
 
     public string? Email { get; set; }
 
+    public decimal LeftRightScore { get; set; }
+
     public DateTime UpdatedUtc { get; set; }
 
     public DateTime? LastSeenUtc { get; set; }

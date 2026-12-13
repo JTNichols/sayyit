@@ -1,0 +1,40 @@
+.side-segmented-button {
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.side-segmented-button__part {
+    border: 1px solid #aeb8c5;
+    background: #ffffff;
+    color: #20252b;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.side-segmented-button__part + .side-segmented-button__part {
+    border-left: 0;
+}
+
+.side-segmented-button__part:first-child {
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.side-segmented-button__part:last-child {
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.side-segmented-button__part--selected {
+    background: #174e96;
+    color: #ffffff;
+}
+
+.side-segmented-button__part:focus-visible {
+    position: relative;
+    outline: 3px solid #ffcc33;
+    outline-offset: 2px;
+}
+
+.side-segmented-button__part:disabled {
+    cursor: default;
+    opacity: 0.7;
+}

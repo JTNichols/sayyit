@@ -9,6 +9,7 @@ using Sayyit.API.Features.Feed.Persistence;
 using Sayyit.API.Features.Feed.Services;
 using Sayyit.API.Features.Posts.Persistence;
 using Sayyit.API.Features.Posts.Services;
+using Sayyit.API.Features.Users.Services;
 using Sayyit.API.Infrastructure.Errors;
 using Sayyit.API.Services;
 
@@ -112,6 +113,7 @@ builder.Services.AddDbContext<PostDbContext>(options =>
     options.UseSqlServer(connectionString);
 });
 builder.Services.AddScoped<BootstrapService>();
+builder.Services.AddScoped<CurrentUserScoreService>();
 builder.Services.AddScoped<RecentPostsService>();
 builder.Services.AddScoped<DetailService>();
 builder.Services.AddScoped<CreatePostService>();
