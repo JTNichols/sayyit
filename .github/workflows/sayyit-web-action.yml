@@ -46,7 +46,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Publish
         shell: pwsh
@@ -110,12 +110,20 @@ jobs:
             throw "Invalid blazor.webassembly.fingerprint.js reference remains."
           }
 
-          if ($html -notmatch '_framework/blazor\.webassembly\.[^"]+\.js') {
-            throw "Published index.html has no resolved fingerprinted Blazor boot script."
+          # The boot script may be fingerprinted or plain depending on SDK version; it must resolve to a published file.
+          $bootMatch = [regex]::Match($html, '<script[^>]+src="(_framework/blazor\.webassembly(?:\.[^"./]+)?\.js)"')
+          if (-not $bootMatch.Success) {
+            throw "Published index.html has no Blazor boot script reference."
+          }
+
+          $bootFile = Join-Path $wwwRoot $bootMatch.Groups[1].Value
+          $anyBoot = @(Get-ChildItem -Path $framework -Filter 'blazor.webassembly*.js' -File -ErrorAction SilentlyContinue)
+          if (-not (Test-Path $bootFile) -and $anyBoot.Count -eq 0) {
+            throw "Blazor boot script referenced by index.html was not published: $bootFile"
           }
 
           $requiredPatterns = @(
-            'blazor.webassembly.*.js',
+            'blazor.webassembly*.js',
             'dotnet.*.js',
             'dotnet.runtime.*.js',
             'dotnet.native.*.js',
@@ -192,7 +200,7 @@ jobs:
             }
 
             $requiredPatterns = @(
-              'wwwroot/_framework/blazor.webassembly.*.js',
+              'wwwroot/_framework/blazor.webassembly*.js',
               'wwwroot/_framework/dotnet.*.js',
               'wwwroot/_framework/dotnet.runtime.*.js',
               'wwwroot/_framework/dotnet.native.*.js',

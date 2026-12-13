@@ -1,0 +1,84 @@
+﻿@page "/about/moderation"
+
+<PageTitle>Moderation: How Your Left/Right Score Works</PageTitle>
+
+<article class="about-moderation">
+    <h1>Moderation: How Your Left/Right Score Works</h1>
+
+    <p>
+        Every Sayyit user has a left/right score somewhere between 100% Left (fully left) and 100% Right (fully right).
+        Everyone can see it. The site uses these scores to moderate itself: moderation actions need approval from users
+        on both the left and the right. The scoring rules are public, and no hidden algorithm adjusts them.
+    </p>
+
+    <section>
+        <h2>What counts toward your score</h2>
+        <p>
+            Your score comes from the posts and replies <em>you</em> write, not from how other people react to them.
+            Each time you post, you choose a side: <span class="side side-left">Left</span>,
+            <span class="side side-middle">Middle</span> or <span class="side side-right">Right</span>.
+            Your side defaults to your current leaning, and you can change it. Once set, a post's side never changes,
+            so a flood of angry replies can't relabel something you wrote. If you post "Reduce taxes!!!" and label it
+            Right, it stays a Right post, however many people argue against it.
+        </p>
+        <ul>
+            <li><strong>Left and Right posts</strong> count toward your score.</li>
+            <li>
+                <strong>Middle posts</strong> ("just a comment") don't count at all. Chat about the weather, share a
+                recipe or crack a joke, and your score won't move.
+            </li>
+            <li>
+                <strong>Likes, dislikes and replies from other people</strong> don't push your score toward either side.
+                They only affect how contested a post looks.
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>How the score is calculated</h2>
+        <ol>
+            <li>
+                <strong>Your lean (m).</strong> This is the average of the sides (-1 for Left, +1 for Right) of all your
+                sided posts. If most of your sided posts are Right, your average is positive. If most are Left, it is
+                negative.
+            </li>
+            <li>
+                <strong>Your confidence (C).</strong> A score based on three posts isn't very reliable, so the system
+                builds confidence as you post more:
+                <p class="formula">C = (1 &minus; e<sup>&minus;&lambda;n</sup>) &times; |m|</p>
+                Here n is the number of sided posts you have written. &lambda; is a tuning constant, currently 0.1.
+                The more sided posts you write, and the more consistent they are, the closer C gets to 1.
+            </li>
+            <li>
+                <strong>Your score (S).</strong> This is your confidence, with the sign of your lean:
+                <p class="formula">S = C &times; sign(m)</p>
+            </li>
+        </ol>
+        <p>
+            A new user starts near 0, which shows as <span class="side side-middle">Middle</span>. Posting consistently
+            on one side moves your score steadily toward that side. Scores near 0 (roughly between -0.1 and 0.1) are
+            shown as Middle.
+        </p>
+    </section>
+
+    <section>
+        <h2>Your score can change</h2>
+        <p>
+            Your score always reflects what you've recently been posting. If you start posting from the other side,
+            your average shifts and your score can move from left to right, or the reverse. Nobody assigns you a label
+            permanently.
+        </p>
+    </section>
+
+    <section>
+        <h2>Why we do it this way</h2>
+        <ul>
+            <li><strong>Fairness:</strong> you are scored on what you say, not on who replies to you.</li>
+            <li><strong>Simplicity:</strong> pick a side, or choose Middle if you just want to talk.</li>
+            <li>
+                <strong>Transparency:</strong> the formulas and constants are in our public repository, and any change
+                to them happens in the open.
+            </li>
+        </ul>
+    </section>
+</article>
