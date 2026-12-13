@@ -30,6 +30,14 @@
     overflow-wrap: anywhere;
 }
 
+.post__body-link,
+.post__body-link:visited,
+.post__body-link:hover,
+.post__body-link:active {
+    color: inherit;
+    text-decoration: none;
+}
+
 .post__footer {
     display: flex;
     flex-wrap: nowrap;

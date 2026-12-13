@@ -22,6 +22,9 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         entity.Property(post => post.Body)
             .IsRequired();
 
+        entity.Property(post => post.LeftRightScore)
+            .HasPrecision(5, 4);
+
         entity.Property(post => post.Side)
             .HasConversion<short>()
             .IsRequired();
