@@ -34,7 +34,7 @@ public sealed class SayyitDbContext(DbContextOptions<SayyitDbContext> options) :
                 .HasMaxLength(320);
 
             entity.Property(user => user.LeftRightScore)
-                .HasPrecision(5, 2)
+                .HasPrecision(5, 4)
                 .HasDefaultValue(0m);
 
             entity.Property(user => user.UpdatedUtc)

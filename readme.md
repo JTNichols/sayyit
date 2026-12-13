@@ -7,9 +7,13 @@ You can choose to see only left, only right, or a mix of both. A true town squar
 ## Post API side
 Post creation accepts an optional numeric `side`: `-1` for Left, `0` for Middle, or `1` for Right. Omitted values default to Middle; invalid values return HTTP 400. Post creation, detail, and recent-post responses include the stored `side`. This value is distinct from `LeftRightScore`.
 
-The create-post form initially selects a side using the authenticated user's stored score: Left below -0.1, Center (Middle) from -0.1 through 0.1, and Right above 0.1. These thresholds apply directly to the stored -100 to 100 score. Users can change the selection before posting. The form retrieves the score through `GET api/me/score` each time it opens; if retrieval fails, it selects Center and displays a warning.
+The create-post form initially selects a side using the authenticated user's stored score: Left below -0.1, Center (Middle) from -0.1 through 0.1, and Right above 0.1. These thresholds apply directly to the stored -1 to 1 score. Users can change the selection before posting. The form retrieves the score through `GET api/me/score` each time it opens; if retrieval fails, it selects Center and displays a warning.
+
+User and post left/right scores are stored and returned by the API as decimal values from -1 to 1. Multiply by 100 only when displaying a score as a percentage.
 
 Deploy the existing database schema update adding `content.Posts.Side` before deploying an API version that reads or writes it.
+
+Before deploying the normalized user-score schema, verify that all existing `auth.Users.LeftRightScore` values are between -1 and 1; resolve any out-of-range values before deployment. The database project's post-deployment script currently deletes and replaces posts, so review the DACPAC publish plan and do not run that script against data that must be preserved.
 
 ## Post Scoring
 Posts are scored on a left/right scale based upon responses. If a post receives more left responses, it will be scored more left. If it receives more right responses, it will be scored more right.  

@@ -11,7 +11,7 @@
     DisplayName NVARCHAR(100) NOT NULL,
     Email NVARCHAR(320) NULL,
 
-    LeftRightScore DECIMAL(5,2) NOT NULL
+    LeftRightScore DECIMAL(5,4) NOT NULL
         CONSTRAINT DF_Users_LeftRightScore DEFAULT (0),
 
     IsActive BIT NOT NULL
@@ -41,7 +41,7 @@
         CHECK (LTRIM(RTRIM(DisplayName)) <> ''),
 
     CONSTRAINT CK_Users_LeftRightScore
-        CHECK (LeftRightScore >= -100.00 AND LeftRightScore <= 100.00)
+        CHECK (LeftRightScore >= -1 AND LeftRightScore <= 1)
 );
 GO
 CREATE INDEX IX_Users_DisplayName
