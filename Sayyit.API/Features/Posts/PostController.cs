@@ -43,6 +43,12 @@ public sealed class PostController(
             return ValidationProblem(ModelState);
         }
 
+        if (!Enum.IsDefined(request.Side))
+        {
+            ModelState.AddModelError(nameof(request.Side), "Side must be -1 (Left), 0 (Middle), or 1 (Right).");
+            return ValidationProblem(ModelState);
+        }
+
         var entraObjectIdClaim = GetClaimValue(User, "oid", "sub");
         var tenantIdClaim = GetClaimValue(User, "tid");
 
@@ -56,6 +62,7 @@ public sealed class PostController(
             entraObjectId,
             tenantId,
             trimmedBody,
+            request.Side,
             cancellationToken);
 
         if (createdPost is null)

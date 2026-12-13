@@ -57,6 +57,7 @@ public sealed class RecentPostsService(
                 PostId = post.PostId,
                 UserId = post.UserId,
                 Body = post.Body,
+                Side = post.Side,
                 CreatedUtc = post.CreatedUtc,
                 UpdatedUtc = post.UpdatedUtc,
                 IsDeleted = post.IsDeleted

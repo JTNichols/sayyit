@@ -10,6 +10,8 @@ namespace Sayyit.Contracts.Features.Posts
 
         public string Body { get; set; } = string.Empty;
 
+        public PostSide Side { get; set; }
+
         public DateTime CreatedUtc { get; set; }
 
         public DateTime? UpdatedUtc { get; set; }

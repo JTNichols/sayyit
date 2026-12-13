@@ -71,8 +71,6 @@ BEGIN
         DBCC CHECKIDENT (N'[content].[Posts]', RESEED, 100) WITH NO_INFOMSGS;
 
         COMMIT TRANSACTION;
-
-        SELECT COUNT(*) AS [PostsCreated] FROM [content].[Posts];
     END TRY
     BEGIN CATCH
         IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;

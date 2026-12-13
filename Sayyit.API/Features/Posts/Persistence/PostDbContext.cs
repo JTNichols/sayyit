@@ -25,6 +25,10 @@ public sealed class PostDbContext(DbContextOptions<PostDbContext> options) : DbC
             entity.Property(post => post.Body)
                 .IsRequired();
 
+            entity.Property(post => post.Side)
+                .HasConversion<short>()
+                .IsRequired();
+
             entity.Property(post => post.CreatedUtc)
                 .HasPrecision(7)
                 .IsRequired()

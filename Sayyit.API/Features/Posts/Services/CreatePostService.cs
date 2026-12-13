@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.Contracts.Features.Posts;
 using Post = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.API.Features.Posts.Services;
@@ -15,6 +16,7 @@ public sealed class CreatePostService(PostDbContext postDbContext)
         Guid entraObjectId,
         Guid tenantId,
         string? body,
+        PostSide side,
         CancellationToken cancellationToken)
     {
         if (entraObjectId == Guid.Empty)
@@ -25,6 +27,11 @@ public sealed class CreatePostService(PostDbContext postDbContext)
         if (tenantId == Guid.Empty)
         {
             throw new ArgumentException("Value cannot be empty.", nameof(tenantId));
+        }
+
+        if (!Enum.IsDefined(side))
+        {
+            throw new ArgumentOutOfRangeException(nameof(side), "Side must be Left, Middle, or Right.");
         }
 
         var normalizedBody = NormalizeBody(body);
@@ -45,6 +52,7 @@ public sealed class CreatePostService(PostDbContext postDbContext)
         {
             UserId = userId,
             Body = normalizedBody,
+            Side = side,
             CreatedUtc = utcNow,
             UpdatedUtc = null,
             IsDeleted = false
