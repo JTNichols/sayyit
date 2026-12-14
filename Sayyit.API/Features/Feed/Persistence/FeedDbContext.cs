@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.API.Features.Posts.Votes;
 using Sayyit.API.Features.Users.Persistence;
 using Post = Sayyit.Contracts.Features.Posts.Post;
 
@@ -11,9 +12,12 @@ public sealed class FeedDbContext(DbContextOptions<FeedDbContext> options) : DbC
 
     public DbSet<SayyitUser> Users => Set<SayyitUser>();
 
+    public DbSet<PostVote> Votes => Set<PostVote>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new PostConfiguration());
+        modelBuilder.ApplyConfiguration(new VoteConfiguration());
 
         modelBuilder.Entity<SayyitUser>(entity =>
         {

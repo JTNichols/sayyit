@@ -13,6 +13,10 @@
 
     LeftRightScore DECIMAL(5,4) NOT NULL
         CONSTRAINT DF_Users_LeftRightScore DEFAULT (0),
+        -- The sum of all votes (likes/dislikes) made by this user. Each vote is either -1 or 1.
+    VoteEvidenceSum DECIMAL(19,8) NOT NULL  CONSTRAINT DF_Users_VoteEvidenceSum DEFAULT (0),
+    -- The total number of votes made by this user. 
+    VoteCount INT NOT NULL CONSTRAINT DF_Users_VoteCount DEFAULT (0),
 
     IsActive BIT NOT NULL
         CONSTRAINT DF_Users_IsActive DEFAULT (1),
@@ -41,7 +45,8 @@
         CHECK (LTRIM(RTRIM(DisplayName)) <> ''),
 
     CONSTRAINT CK_Users_LeftRightScore
-        CHECK (LeftRightScore >= -1 AND LeftRightScore <= 1)
+        CHECK (LeftRightScore >= -1 AND LeftRightScore <= 1),
+    CONSTRAINT CK_Users_VoteCount CHECK (VoteCount >= 0)
 );
 GO
 CREATE INDEX IX_Users_DisplayName

@@ -21,5 +21,9 @@ namespace Sayyit.Contracts.Features.Posts
         public bool IsDeleted { get; set; }
 
         public decimal LeftRightScore { get; set; }
+
+        public int LikeCount { get; set; }
+
+        public int DislikeCount { get; set; }
     }
 }

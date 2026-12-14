@@ -61,7 +61,10 @@ public sealed class RecentPostsService(
                 Side = post.Side,
                 CreatedUtc = post.CreatedUtc,
                 UpdatedUtc = post.UpdatedUtc,
-                IsDeleted = post.IsDeleted
+                IsDeleted = post.IsDeleted,
+                LeftRightScore = post.LeftRightScore,
+                LikeCount = _feedDbContext.Votes.Count(v => v.PostId == post.PostId && v.Direction == 1),
+                DislikeCount = _feedDbContext.Votes.Count(v => v.PostId == post.PostId && v.Direction == -1)
             })
             .ToListAsync(cancellationToken);
 

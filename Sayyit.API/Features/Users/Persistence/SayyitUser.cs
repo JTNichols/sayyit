@@ -16,6 +16,10 @@ public sealed class SayyitUser
 
     public decimal LeftRightScore { get; set; }
 
+    public decimal VoteEvidenceSum { get; set; }
+
+    public int VoteCount { get; set; }
+
     public DateTime UpdatedUtc { get; set; }
 
     public DateTime? LastSeenUtc { get; set; }

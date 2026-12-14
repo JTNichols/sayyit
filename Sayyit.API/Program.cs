@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -9,6 +10,7 @@ using Sayyit.API.Features.Feed.Persistence;
 using Sayyit.API.Features.Feed.Services;
 using Sayyit.API.Features.Posts.Persistence;
 using Sayyit.API.Features.Posts.Services;
+using Sayyit.API.Features.Posts.Votes;
 using Sayyit.API.Features.Users.Services;
 using Sayyit.API.Infrastructure.Errors;
 using Sayyit.API.Services;
@@ -111,6 +113,31 @@ builder.Services.AddDbContext<PostDbContext>(options =>
     }
 
     options.UseSqlServer(connectionString);
+});
+builder.Services.AddOptions<ScoringOptions>().Bind(builder.Configuration.GetSection("Scoring"))
+    .Validate(x => x.IsValid(), "Invalid Scoring configuration.").ValidateOnStart();
+builder.Services.AddOptions<VoteRateLimitOptions>().Bind(builder.Configuration.GetSection("VoteRateLimit"))
+    .Validate(x => x.PermitLimit > 0 && x.WindowSeconds is > 0 and <= 86400, "Invalid VoteRateLimit configuration.").ValidateOnStart();
+builder.Services.AddScoped<ScoringService>();
+builder.Services.AddScoped<VoteService>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("voting", context =>
+    {
+        var settings = context.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<VoteRateLimitOptions>>().Value;
+        var tenant = context.User.FindFirst("tid")?.Value;
+        var subject = context.User.FindFirst("oid")?.Value ?? context.User.FindFirst("sub")?.Value;
+        var key = context.User.Identity?.IsAuthenticated == true && Guid.TryParse(tenant, out var tid) && Guid.TryParse(subject, out var oid)
+            ? $"{tid:D}:{oid:D}" : "unauthenticated";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = settings.PermitLimit,
+            Window = TimeSpan.FromSeconds(settings.WindowSeconds),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
 });
 builder.Services.AddScoped<BootstrapService>();
 builder.Services.AddScoped<CurrentUserScoreService>();
@@ -223,6 +250,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

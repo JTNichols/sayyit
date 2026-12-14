@@ -19,7 +19,18 @@ else
         }
 
         <footer class="post__footer" aria-label="Post details">
-             
+            <span>Post score: @PostModel.LeftRightScore</span>
+            <span>Likes: @PostModel.LikeCount | Dislikes: @PostModel.DislikeCount</span>
+            @if (IsAuthenticated)
+            {
+                <button type="button" disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Like ? "true" : "false")" @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Like)">Like</button>
+                <button type="button" disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Dislike ? "true" : "false")" @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Dislike)">Dislike</button>
+            }
+            @if (!string.IsNullOrWhiteSpace(VoteError))
+            {
+                <span role="alert">@VoteError</span>
+                <button type="button" disabled="@IsVoting" @onclick="ReloadVoteAsync">Refresh vote</button>
+            }
             <span> 
                 @if (PostModel.UpdatedUtc is DateTime updatedUtc)
                 {
