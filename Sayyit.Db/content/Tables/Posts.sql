@@ -2,6 +2,7 @@
 (
     [PostId] BIGINT IDENTITY(1, 1) NOT NULL,
     [UserId] UNIQUEIDENTIFIER NOT NULL,
+    [ParentPostId] BIGINT NULL,
     [Body] NVARCHAR(MAX) NOT NULL,
     [LeftRightScore] DECIMAL(5,4) NOT NULL CONSTRAINT [DF_Posts_LeftRightScore] DEFAULT (0),
     [Side] SMALLINT NOT NULL CONSTRAINT [DF_Posts_Side] DEFAULT (0),
@@ -16,6 +17,10 @@
         FOREIGN KEY ([UserId])
         REFERENCES [auth].[Users] ([UserId]),
 
+    CONSTRAINT [FK_Posts_ParentPost]
+        FOREIGN KEY ([ParentPostId])
+        REFERENCES [content].[Posts] ([PostId]),
+
     CONSTRAINT [CK_Posts_LeftRightScore_Range]
         CHECK ([LeftRightScore] BETWEEN -1 AND 1),
 
@@ -25,3 +30,7 @@
     CONSTRAINT [CK_Posts_Body_Length]
         CHECK (DATALENGTH([Body]) BETWEEN 1 AND 10000)
 );
+GO
+CREATE INDEX [IX_Posts_DefaultFeed]
+    ON [content].[Posts] ([ParentPostId], [CreatedUtc] DESC, [PostId] DESC)
+    WHERE [IsDeleted] = 0 AND [ParentPostId] IS NULL;

@@ -142,6 +142,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddScoped<BootstrapService>();
 builder.Services.AddScoped<CurrentUserScoreService>();
 builder.Services.AddScoped<RecentPostsService>();
+builder.Services.AddScoped<DefaultFeedService>();
 builder.Services.AddScoped<DetailService>();
 builder.Services.AddScoped<CreatePostService>();
 

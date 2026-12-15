@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Sayyit.API.Features.Feed.Services;
+using Sayyit.Contracts.Features.Feed;
 using Sayyit.Contracts.Features.Posts;
 
 namespace Sayyit.API.Features.Feed;
@@ -9,10 +10,37 @@ namespace Sayyit.API.Features.Feed;
 public sealed class FeedController : ControllerBase
 {
     private readonly DetailService _detailService;
+    private readonly DefaultFeedService _defaultFeedService;
 
-    public FeedController(DetailService detailService)
+    public FeedController(DetailService detailService, DefaultFeedService defaultFeedService)
     {
         _detailService = detailService;
+        _defaultFeedService = defaultFeedService;
+    }
+
+    /// <summary>Returns a page of public top-level posts, newest first.</summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(FeedPage), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<FeedPage>> GetDefaultFeedAsync(
+        [FromQuery] int limit = 20,
+        [FromQuery] long? beforeTicks = null,
+        [FromQuery] long? beforePostId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (limit is < 1 or > 100)
+        {
+            return BadRequest("limit must be between 1 and 100.");
+        }
+
+        if (beforeTicks.HasValue != beforePostId.HasValue ||
+            beforeTicks < 0 || beforeTicks > DateTime.MaxValue.Ticks ||
+            beforePostId is <= 0)
+        {
+            return BadRequest("A valid beforeTicks and beforePostId cursor pair is required.");
+        }
+
+        return Ok(await _defaultFeedService.GetPageAsync(limit, beforeTicks, beforePostId, cancellationToken));
     }
 
     /// <summary>

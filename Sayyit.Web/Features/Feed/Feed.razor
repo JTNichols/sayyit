@@ -1,23 +1,44 @@
+@page "/feed"
 @using Sayyit.Web.Features.Posts
 
-<section aria-label="Feed">
+<PageTitle>Feed</PageTitle>
+
+<section class="feed" aria-label="Feed">
+    <h1>Feed</h1>
+    <AuthorizeView>
+        <Authorized>
+            <button type="button" disabled="@IsLoadingScore" @onclick="OpenCreatePostFormAsync">New Post</button>
+            <CreatePostForm IsOpen="@IsCreatePostFormOpen" InitialSide="@InitialPostSide"
+                            InitialSideWarning="@InitialSideWarning" OnClose="CloseCreatePostForm" />
+        </Authorized>
+    </AuthorizeView>
+
+    @foreach (var post in Posts)
+    {
+        <Post @key="post.PostId" PostModel="post" LinkToDetail="true" />
+    }
+
     @if (IsLoading)
     {
-        <p>Loading feed...</p>
+        <p role="status">Loading feed...</p>
     }
-    else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    else if (ErrorMessage is not null)
     {
-        <p role="alert">@ErrorMessage</p>
+        <div role="alert">
+            <p>@ErrorMessage</p>
+            <button type="button" @onclick="RetryAsync">Retry</button>
+        </div>
     }
     else if (Posts.Count == 0)
     {
         <p>No posts found.</p>
     }
+    else if (HasMore)
+    {
+        <div @ref="Sentinel" class="feed__sentinel" aria-hidden="true"></div>
+    }
     else
     {
-        @foreach (var post in Posts)
-        {
-            <Post PostModel="post" LinkToDetail="true" />
-        }
+        <p>You've reached the end of the feed.</p>
     }
 </section>

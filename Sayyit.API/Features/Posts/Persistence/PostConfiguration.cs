@@ -17,6 +17,11 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         entity.Property(post => post.UserId)
             .IsRequired();
 
+        entity.HasOne<Post>()
+            .WithMany()
+            .HasForeignKey(post => post.ParentPostId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         entity.Ignore(post => post.AuthorDisplayName);
         entity.Ignore(post => post.LikeCount);
         entity.Ignore(post => post.DislikeCount);
