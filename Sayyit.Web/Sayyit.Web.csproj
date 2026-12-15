@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\User\Services\" />
     <Folder Include="wwwroot\sample-data\" />
   </ItemGroup>
 

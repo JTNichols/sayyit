@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Sayyit.Contracts.Features.Posts;
-using Sayyit.Web.Features.Home.Services;
+using Sayyit.Web.Features.User.Services;
 
 namespace Sayyit.Web.Features.Home;
 

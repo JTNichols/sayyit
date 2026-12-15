@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Sayyit.Web.Features.Feed.Services;
-using Sayyit.Web.Features.Home.Services;
 using Sayyit.Web.Features.Posts.Services;
+using Sayyit.Web.Features.User.Services;
 using Sayyit.Web.Services;
 
 namespace Sayyit.Web

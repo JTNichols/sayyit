@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using Sayyit.Contracts.User;
 
-namespace Sayyit.Web.Features.Home.Services;
+namespace Sayyit.Web.Features.User.Services;
 
 public sealed class CurrentUserScoreClient(IHttpClientFactory httpClientFactory)
 {
