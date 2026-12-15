@@ -1,14 +1,23 @@
 using Microsoft.EntityFrameworkCore;
+using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.API.Features.Posts.Votes;
 using Sayyit.API.Features.Users.Persistence;
+using Sayyit.Contracts.Features.Posts;
 
 namespace Sayyit.API.Services;
 
 public sealed class SayyitDbContext(DbContextOptions<SayyitDbContext> options) : DbContext(options)
 {
     public DbSet<SayyitUser> Users => Set<SayyitUser>();
+    public DbSet<Post> Posts => Set<Post>();
+    public DbSet<PostVote> Votes => Set<PostVote>();
+    public DbSet<PostVoteAudit> Audit => Set<PostVoteAudit>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.ApplyConfiguration(new PostConfiguration());
+        modelBuilder.ApplyConfiguration(new VoteConfiguration());
+        modelBuilder.ApplyConfiguration(new VoteAuditConfiguration());
         modelBuilder.Entity<SayyitUser>(entity =>
         {
             entity.ToTable("Users", "auth");
@@ -34,8 +43,11 @@ public sealed class SayyitDbContext(DbContextOptions<SayyitDbContext> options) :
                 .HasMaxLength(320);
 
             entity.Property(user => user.LeftRightScore)
-                .HasPrecision(5, 2)
+                .HasPrecision(5, 4)
                 .HasDefaultValue(0m);
+
+            entity.Property(user => user.VoteEvidenceSum).HasPrecision(19, 8).HasDefaultValue(0m);
+            entity.Property(user => user.VoteCount).HasDefaultValue(0);
 
             entity.Property(user => user.UpdatedUtc)
                 .HasPrecision(3)

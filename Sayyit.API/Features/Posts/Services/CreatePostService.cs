@@ -1,13 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Sayyit.API.Features.Posts.Persistence;
+using Sayyit.API.Features.Posts.Votes;
+using Sayyit.API.Services;
 using Sayyit.Contracts.Features.Posts;
 using Post = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.API.Features.Posts.Services;
 
-public sealed class CreatePostService(PostDbContext postDbContext)
+public sealed class CreatePostService(SayyitDbContext postDbContext, ScoringService scoring, VoteService voteService)
 {
-    private readonly PostDbContext _postDbContext = postDbContext;
+    private readonly SayyitDbContext _postDbContext = postDbContext;
 
     /// <summary>
     /// Creates a new post for the authenticated user resolved from tenant and Entra object identifiers.
@@ -36,10 +37,10 @@ public sealed class CreatePostService(PostDbContext postDbContext)
 
         var normalizedBody = NormalizeBody(body);
 
+        await using var transaction = await _postDbContext.Database.BeginTransactionAsync(cancellationToken);
+        await _postDbContext.AcquireScoringLockAsync(cancellationToken);
         var user = await _postDbContext.Users
-            .AsNoTracking()
             .Where(user => user.TenantId == tenantId && user.EntraObjectId == entraObjectId)
-            .Select(user => new { user.UserId, user.DisplayName })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (user is null || user.UserId == Guid.Empty)
@@ -54,6 +55,7 @@ public sealed class CreatePostService(PostDbContext postDbContext)
             AuthorDisplayName = user.DisplayName,
             Body = normalizedBody,
             Side = side,
+            LeftRightScore = scoring.InitialScore(side),
             CreatedUtc = utcNow,
             UpdatedUtc = null,
             IsDeleted = false
@@ -61,6 +63,9 @@ public sealed class CreatePostService(PostDbContext postDbContext)
 
         _postDbContext.Posts.Add(post);
         await _postDbContext.SaveChangesAsync(cancellationToken);
+        await voteService.RecalculateUserAsync(user, cancellationToken);
+        await _postDbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return post;
     }

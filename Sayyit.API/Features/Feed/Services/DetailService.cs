@@ -25,7 +25,13 @@ public sealed class DetailService(FeedDbContext feedDbContext)
                 _feedDbContext.Users.AsNoTracking(),
                 post => post.UserId,
                 user => user.UserId,
-                (post, user) => new { Post = post, user.DisplayName })
+                (post, user) => new
+                {
+                    Post = post,
+                    user.DisplayName,
+                    LikeCount = _feedDbContext.Votes.Count(v => v.PostId == post.PostId && v.Direction == 1),
+                    DislikeCount = _feedDbContext.Votes.Count(v => v.PostId == post.PostId && v.Direction == -1)
+                })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (result is null)
@@ -34,6 +40,8 @@ public sealed class DetailService(FeedDbContext feedDbContext)
         }
 
         result.Post.AuthorDisplayName = result.DisplayName;
+        result.Post.LikeCount = result.LikeCount;
+        result.Post.DislikeCount = result.DislikeCount;
         return result.Post;
     }
 }

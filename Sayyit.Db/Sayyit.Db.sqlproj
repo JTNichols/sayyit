@@ -76,4 +76,7 @@
   <ItemGroup>
     <PostDeploy Include="Scripts\TestData\100Posts.PostDeploy.sql" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Directory.Build.targets" />
+  </ItemGroup>
 </Project>

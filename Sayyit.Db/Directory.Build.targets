@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Sayyit.Db'">
+	<Build Include="content\Tables\PostVotes.sql" />
+	<Build Include="content\Tables\PostVoteAudit.sql" />
+  </ItemGroup>
+</Project>

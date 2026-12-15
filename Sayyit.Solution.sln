@@ -7,6 +7,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		.gitignore = .gitignore
 		.github\copilot-instructions.md = .github\copilot-instructions.md
+		docs\feed-plan.md = docs\feed-plan.md
 		lastWorkingWorkflow.txt = lastWorkingWorkflow.txt
 		readme.md = readme.md
 		.github\workflows\sayyit-api-action.yml = .github\workflows\sayyit-api-action.yml
@@ -32,6 +33,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sayyit.API", "Sayyit.API\Sayyit.API.csproj", "{BB5D5415-D479-40C2-9BE9-162D73A07A95}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sayyit.Contracts", "Sayyit.Contracts\Sayyit.Contracts.csproj", "{4B96FA75-A7CF-4897-A35D-9CF880C90C4B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{4611EEDC-9B3B-43EB-B1AC-05CC73F531EF}"
+	ProjectSection(SolutionItems) = preProject
+		docs\feed-plan.md = docs\feed-plan.md
+		docs\likes-dislikes-feature.md = docs\likes-dislikes-feature.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -63,6 +70,7 @@ Global
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{9C2F8B96-AC34-4E5C-8BE0-7075AFDFBD79} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{4611EEDC-9B3B-43EB-B1AC-05CC73F531EF} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {851C644E-3450-42C8-96F0-5BC8AFDCE7A6}
