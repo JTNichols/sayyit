@@ -1,0 +1,11 @@
+﻿<div class="user-score">
+    <span>Your score: </span>
+    @if (Score is decimal score)
+    {
+        <span class="@ScoreClass(score)">@FormatScore(score)</span>
+    }
+    else
+    {
+        <span>--</span>
+    }
+</div>

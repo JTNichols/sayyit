@@ -1,0 +1,17 @@
+.user-score {
+    padding: 0 1rem 1rem;
+    color: #d7d7d7;
+    font-size: 0.9rem;
+}
+
+.user-score__left {
+    color: #80c4ff;
+}
+
+.user-score__right {
+    color: #ff9a9a;
+}
+
+.user-score__center {
+    color: #d7d7d7;
+}
