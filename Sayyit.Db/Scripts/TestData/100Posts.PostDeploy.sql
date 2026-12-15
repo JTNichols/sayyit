@@ -25,7 +25,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        DELETE FROM [content].[Posts];
+        --DELETE FROM [content].[Posts];
 
         SET IDENTITY_INSERT [content].[Posts] ON;
 
