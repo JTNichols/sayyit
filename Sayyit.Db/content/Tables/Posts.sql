@@ -10,6 +10,7 @@
     [UpdatedUtc] DATETIME2(7) NULL,
     [IsDeleted] BIT NOT NULL CONSTRAINT [DF_Posts_IsDeleted] DEFAULT (0),
 
+
     CONSTRAINT [PK_Posts]
         PRIMARY KEY CLUSTERED ([PostId]),
 
