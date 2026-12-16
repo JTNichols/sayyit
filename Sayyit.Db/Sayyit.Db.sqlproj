@@ -74,9 +74,11 @@
     <Build Include="content\Tables\Posts.sql" />
   </ItemGroup>
   <ItemGroup>
-    <PostDeploy Include="Scripts\TestData\100Posts.PostDeploy.sql" />
+    <PostDeploy Include="Scripts\TestData\sayyit.PostDeploy.sql" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Scripts\TestData\1_delete.sql" />
+    <None Include="Scripts\TestData\2_seed.sql" />
     <None Include="Directory.Build.targets" />
   </ItemGroup>
 </Project>
