@@ -1,7 +1,9 @@
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
-IF NOT EXISTS (SELECT 1 FROM [auth].[Users])
+IF N'$(DeploymentEnvironment)' <> N'dev'
+	PRINT N'Skipping test-post generation outside dev.';
+ELSE IF NOT EXISTS (SELECT 1 FROM [auth].[Users])
 	PRINT N'Skipping test-post generation because no users exist.';
 ELSE
 BEGIN
