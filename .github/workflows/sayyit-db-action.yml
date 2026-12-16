@@ -18,6 +18,7 @@ env:
   CONFIGURATION: Release
   DACPAC_NAME: sayyit-db.dacpac
   RESOURCE_GROUP: sayyitadmin_rg1
+  ENV_NAME: ${{ (github.ref_name == 'main' || github.base_ref == 'main') && 'prod' || 'dev' }}
 
   # main -> production; env/dev -> development
   AZURE_SQL_SERVER_FQDN: ${{ (github.ref_name == 'main' || github.base_ref == 'main') && 'sayyit-prod-sqlserver.database.windows.net' || 'sayyit-dev-sqlserver.database.windows.net' }}
@@ -261,7 +262,8 @@ jobs:
             "/TargetUser:$user" `
             "/TargetPassword:$pwd" `
             "/p:BlockOnPossibleDataLoss=False" `
-            "/DeployReportPath:$publishReport"
+            "/DeployReportPath:$publishReport" `
+            "/v:DeploymentEnvironment=${{ env.ENV_NAME }}"
 
           if ($LASTEXITCODE -ne 0) {
             Write-Host "SqlPackage exit code: $LASTEXITCODE"

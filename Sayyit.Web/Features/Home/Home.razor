@@ -1,19 +1,1 @@
 @page "/"
-@using Sayyit.Web.Features.Feed
-@using Sayyit.Web.Features.Posts
-
-<PageTitle>Home</PageTitle>
-
-<AuthorizeView>
-    <Authorized>
-        <button type="button" disabled="@IsLoadingScore" @onclick="OpenCreatePostFormAsync">New Post</button>
-        <CreatePostForm IsOpen="@IsCreatePostFormOpen" InitialSide="@InitialPostSide" InitialSideWarning="@InitialSideWarning" OnClose="CloseCreatePostForm" />
-        <h1></h1>
-        <Feed />
-    </Authorized>
-    <NotAuthorized>
-        <h1>Welcome to Sayyit.</h1>
-        <h3>Not much on the homepage right now.</h3>
-        <h5>Click the login button to get started.</h5>
-    </NotAuthorized>
-</AuthorizeView>

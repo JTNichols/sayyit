@@ -4,6 +4,14 @@ Like Reddit and X, but users are given left/right scores that allow them to be t
 No hidden algorithms (or hidden elites) determinine what is seen.  
 You can choose to see only left, only right, or a mix of both. A true town square.  
   
+## Default feed
+
+Both signed-in and anonymous visitors are redirected from `/` to `/feed`. The feed displays non-deleted top-level posts from all authors, newest first, and loads more as the visitor scrolls. Ties are ordered by post ID. Signed-in visitors can create posts and vote; those actions remain authenticated.
+
+`GET api/feed` is public and returns up to 20 posts by default (`limit` from 1 to 100). A response with more posts includes both `nextCreatedUtcTicks` and `nextPostId` as decimal strings to preserve 64-bit precision; pass these as `beforeTicks` and `beforePostId` to request the next page. Both cursor fields are null at the end. This keyset cursor keeps new posts inserted at the top from shifting older pages.
+
+The database schema adds nullable `content.Posts.ParentPostId` as a self-referencing foreign key. Existing posts remain top-level; creating and displaying replies is not implemented yet. Deploy the schema before the API version that reads this column. Review the existing destructive DACPAC post-deployment script as described below before deploying.
+
 ## Post API side
 Post creation accepts an optional numeric `side`: `-1` for Left, `0` for Middle, or `1` for Right. Omitted values default to Middle; invalid values return HTTP 400. Post creation, detail, and recent-post responses include the stored `side`. This value is distinct from `LeftRightScore`.
 

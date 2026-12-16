@@ -56,6 +56,7 @@ public sealed class RecentPostsService(
             {
                 PostId = post.PostId,
                 UserId = post.UserId,
+                ParentPostId = post.ParentPostId,
                 AuthorDisplayName = user.DisplayName,
                 Body = post.Body,
                 Side = post.Side,
