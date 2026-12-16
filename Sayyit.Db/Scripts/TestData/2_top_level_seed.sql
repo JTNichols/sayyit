@@ -2,8 +2,8 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 	PRINT N'2_top_level_seed.sql reached; DeploymentEnvironment=$(DeploymentEnvironment)';
-IF N'$(DeploymentEnvironment)' <> N'dev'
-	PRINT N'Skipping test-post generation outside dev.';
+IF N'$(DeploymentEnvironment)' <> N'dev' OR N'$(DeploymentEnvironment)' = N'prod'
+	PRINT N'Skipping test-post generation outside dev and prod.';
 ELSE IF NOT EXISTS (SELECT 1 FROM [auth].[Users])
 	PRINT N'Skipping test-post generation because no users exist.';
 ELSE

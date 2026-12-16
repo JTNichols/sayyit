@@ -1,7 +1,7 @@
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
-IF N'$(DeploymentEnvironment)' = N'dev'
+IF N'$(DeploymentEnvironment)' = N'dev' OR N'$(DeploymentEnvironment)' = N'prod'
 BEGIN
 	PRINT N'1_delete.sql reached; DeploymentEnvironment=$(DeploymentEnvironment)';
 	BEGIN TRY
