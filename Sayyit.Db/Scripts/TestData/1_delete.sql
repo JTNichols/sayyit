@@ -3,6 +3,7 @@ SET XACT_ABORT ON;
 
 IF N'$(DeploymentEnvironment)' = N'dev'
 BEGIN
+	PRINT N'1_delete.sql reached; DeploymentEnvironment=$(DeploymentEnvironment)';
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
