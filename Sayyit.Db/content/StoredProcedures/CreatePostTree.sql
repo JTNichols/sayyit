@@ -1,0 +1,5 @@
+CREATE PROCEDURE [content].[CreatePostTree]
+AS
+BEGIN
+	SET NOCOUNT ON;
+END;
