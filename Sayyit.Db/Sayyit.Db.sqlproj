@@ -63,7 +63,7 @@
     <Folder Include="Scripts\TestData" />
     <Folder Include="content" />
     <Folder Include="content\Tables" />
-    <Folder Include="content/Stored Procedures" />
+    <Folder Include="content\StoredProcedures" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="auth\Tables\Users.sql" />
@@ -73,7 +73,7 @@
     <Build Include="content\content_schema.sql" />
     <Build Include="auth\auth_schema.sql" />
     <Build Include="content\Tables\Posts.sql" />
-    <Build Include="content/Stored Procedures/CreatePostTree.sql" />
+    <Build Include="content\StoredProcedures\CreatePostTree.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\TestData\sayyit.PostDeploy.sql" />
