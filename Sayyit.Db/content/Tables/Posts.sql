@@ -39,3 +39,8 @@ GO
 CREATE INDEX [IX_Posts_ParentPostId]
     ON [content].[Posts] ([ParentPostId])
     INCLUDE ([CreatedUtc], [IsDeleted]);
+GO
+CREATE INDEX [IX_Posts_FeedReplies]
+    ON [content].[Posts] ([ParentPostId], [Side], [CreatedUtc] DESC, [PostId] DESC)
+    INCLUDE ([UserId])
+    WHERE [IsDeleted] = 0 AND [ParentPostId] IS NOT NULL;

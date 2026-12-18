@@ -15,7 +15,36 @@
 
     @foreach (var post in Posts)
     {
-        <Post @key="post.PostId" PostModel="post" LinkToDetail="true" />
+        <div @key="post.PostId" class="feed__item">
+            <Post PostModel="post" LinkToDetail="true" />
+            @if (post.LeftReply?.Side == Sayyit.Contracts.Features.Posts.PostSide.Middle && post.RightReply is null)
+            {
+                <div class="feed__replies feed__replies--single">
+                    <PostReply Reply="post.LeftReply" />
+                </div>
+            }
+            else
+            {
+                <div class="feed__replies">
+                    @if (post.LeftReply is not null)
+                    {
+                        <PostReply Reply="post.LeftReply" />
+                    }
+                    else
+                    {
+                        <div class="feed__reply-placeholder">No Left side replies to this post, be the first!</div>
+                    }
+                    @if (post.RightReply is not null)
+                    {
+                        <PostReply Reply="post.RightReply" />
+                    }
+                    else
+                    {
+                        <div class="feed__reply-placeholder">No Right side replies to this post, be the first!</div>
+                    }
+                </div>
+            }
+        </div>
     }
 
     @if (IsLoading)
