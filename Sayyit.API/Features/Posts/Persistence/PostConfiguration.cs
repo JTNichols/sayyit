@@ -25,6 +25,8 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         entity.Ignore(post => post.AuthorDisplayName);
         entity.Ignore(post => post.LikeCount);
         entity.Ignore(post => post.DislikeCount);
+        entity.Ignore(post => post.LeftReply);
+        entity.Ignore(post => post.RightReply);
 
         entity.Property(post => post.Body)
             .IsRequired();

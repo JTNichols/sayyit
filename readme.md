@@ -10,7 +10,9 @@ Both signed-in and anonymous visitors are redirected from `/` to `/feed`. The fe
 
 `GET api/feed` is public and returns up to 20 posts by default (`limit` from 1 to 100). A response with more posts includes both `nextCreatedUtcTicks` and `nextPostId` as decimal strings to preserve 64-bit precision; pass these as `beforeTicks` and `beforePostId` to request the next page. Both cursor fields are null at the end. This keyset cursor keeps new posts inserted at the top from shifting older pages.
 
-The database schema adds nullable `content.Posts.ParentPostId` as a self-referencing foreign key. Existing posts remain top-level; creating and displaying replies is not implemented yet. Deploy the schema before the API version that reads this column. Review the existing destructive DACPAC post-deployment script as described below before deploying.
+Each feed post includes nullable `leftReply` and `rightReply` summaries for non-deleted direct replies, ordered newest first by creation time and then post ID, both descending. The newest Left and Right replies are preferred; a Middle reply fills a missing side, or spans the full width when neither side has a reply. Empty slots have placeholders. Summary bodies longer than 100 characters are trimmed to 100 characters, trailing whitespace is removed, and `...` is appended. Selecting a summary opens that reply's detail page. Creating replies is not yet implemented.
+
+The database schema uses nullable `content.Posts.ParentPostId` as a self-referencing foreign key and a filtered index for feed reply selection. Deploy the schema before the API version that reads this column or relies on the index. Review the existing destructive DACPAC post-deployment script as described below before deploying.
 
 ## Post API side
 Post creation accepts an optional numeric `side`: `-1` for Left, `0` for Middle, or `1` for Right. Omitted values default to Middle; invalid values return HTTP 400. Post creation, detail, and recent-post responses include the stored `side`. This value is distinct from `LeftRightScore`.

@@ -13,6 +13,36 @@
     align-self: flex-start;
 }
 
+.feed__item {
+    min-width: 0;
+}
+
+.feed__replies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.feed__replies--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.feed__reply-placeholder {
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d8dee6;
+    border-radius: 0.75rem;
+    color: #667085;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .feed__replies {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .feed__sentinel {
     height: 1px;
 }

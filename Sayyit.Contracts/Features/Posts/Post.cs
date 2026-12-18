@@ -27,5 +27,9 @@ namespace Sayyit.Contracts.Features.Posts
         public int LikeCount { get; set; }
 
         public int DislikeCount { get; set; }
+
+        public PostSummary? LeftReply { get; set; }
+
+        public PostSummary? RightReply { get; set; }
     }
 }
