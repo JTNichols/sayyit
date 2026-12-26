@@ -57,4 +57,16 @@ The API's `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambd
 
 Authenticated `PUT api/posts/{postId}/vote` sets a direction (`-1` or `1`); `DELETE` removes it; `GET` returns private vote state. Vote changes and score updates are transactional and audited. A database-wide application lock serializes voting and post creation across API instances; contention can limit throughput, and failure to acquire the lock is surfaced as an error. `VoteRateLimit:PermitLimit` defaults to 30 operations per `VoteRateLimit:WindowSeconds` (60); App Service uses the corresponding double-underscore names. This in-process limit is per API instance and is not sufficient to prevent coordinated voting or guarantee politically balanced moderation.
 
+## Starting confidence
+
+Each user's starting confidence `C` is calculated from email and phone verification, qualifying activity, qualifying posts, and prior responder confidence. The formula is `C = 0.05 * EMail + 0.25 * EPhone + 0.15 * A + 0.20 * P + 0.35 * R`, clamped and stored to four decimal places. Email and phone verification are placeholder false values until verification is implemented.
+
+The `Confidence` settings default to `TauA=180`, `TauP=100`, `TauR=10`, `MinPostLength=20`, `RollingWindowDays=30`, `PairDiscount=0.5`, `RunTimeUtc=03:00:00`, and `BatchSize=500`. App Service overrides use names such as `Confidence__RunTimeUtc=03:00:00`.
+
+The nightly worker in the API runs after the configured UTC time and processes missing snapshot rows in batches. It uses the previous UTC calendar snapshot for responder weights, is repeatable for the same date, and isolates individual user failures. The API host is not a durable scheduler; reliable unattended execution should later move this operation to an Azure Function or another durable timer.
+
+A ban reset sets confidence to zero and records `BanResetUtc`. A day affected by a ban reset excludes the entire reset UTC calendar date from activity qualification. Qualifying posts and responses use the actual reset timestamp and no post with `IsDeleted=1` qualifies. Duplicate posts are trim-and-case-insensitive comparisons against earlier posts by the same user in `(CreatedUtc, PostId)` order.
+
+Deploy the database schema before the API version that reads or writes confidence. The DACPAC adds `auth.UserActivityDays`, `auth.ConfidenceSnapshots`, confidence columns on `auth.Users`, and supporting post indexes.
+
 Deploy the database schema before the API. Before reducing existing evidence column precision, check active vote and audit evidence for nonzero digits beyond four decimal places. If any exist, stop and plan a data migration: rounding active votes without reconciling user evidence sums would make vote reversals inconsistent, and rounding audit records would lose history. **The existing DACPAC post-deployment script deletes and recreates posts**; vote and audit foreign keys can prevent it from running, and it must not be run against data that must be retained. Review the publish plan and resolve the seeding strategy before deployment.

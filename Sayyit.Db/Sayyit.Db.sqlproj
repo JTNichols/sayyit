@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -70,6 +70,8 @@
     <Build Include="auth\Tables\UserStatusHistory.sql" />
     <Build Include="auth\Tables\UserBlock.sql" />
     <Build Include="auth\Tables\UserBan.sql" />
+    <Build Include="auth\Tables\UserActivityDays.sql" />
+    <Build Include="auth\Tables\ConfidenceSnapshots.sql" />
     <Build Include="content\content_schema.sql" />
     <Build Include="auth\auth_schema.sql" />
     <Build Include="content\Tables\Posts.sql" />

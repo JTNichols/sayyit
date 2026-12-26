@@ -12,6 +12,7 @@ using Sayyit.API.Features.Posts.Persistence;
 using Sayyit.API.Features.Posts.Services;
 using Sayyit.API.Features.Posts.Votes;
 using Sayyit.API.Features.Users.Services;
+using Sayyit.API.Features.Confidence;
 using Sayyit.API.Infrastructure.Errors;
 using Sayyit.API.Services;
 
@@ -118,6 +119,8 @@ builder.Services.AddOptions<ScoringOptions>().Bind(builder.Configuration.GetSect
     .Validate(x => x.IsValid(), "Invalid Scoring configuration.").ValidateOnStart();
 builder.Services.AddOptions<VoteRateLimitOptions>().Bind(builder.Configuration.GetSection("VoteRateLimit"))
     .Validate(x => x.PermitLimit > 0 && x.WindowSeconds is > 0 and <= 86400, "Invalid VoteRateLimit configuration.").ValidateOnStart();
+builder.Services.AddOptions<ConfidenceOptions>().Bind(builder.Configuration.GetSection(ConfidenceOptions.SectionName))
+    .Validate(x => x.IsValid(), "Invalid Confidence configuration.").ValidateOnStart();
 builder.Services.AddScoped<ScoringService>();
 builder.Services.AddScoped<VoteService>();
 builder.Services.AddRateLimiter(options =>
@@ -145,6 +148,12 @@ builder.Services.AddScoped<RecentPostsService>();
 builder.Services.AddScoped<DefaultFeedService>();
 builder.Services.AddScoped<DetailService>();
 builder.Services.AddScoped<CreatePostService>();
+builder.Services.AddScoped<IConfidenceRepository, ConfidenceRepository>();
+builder.Services.AddScoped<IConfidenceCalculator, ConfidenceCalculator>();
+builder.Services.AddSingleton<IVerificationStatusProvider, PlaceholderVerificationStatusProvider>();
+builder.Services.AddScoped<ConfidenceActivityService>();
+builder.Services.AddScoped<ConfidenceResetService>();
+builder.Services.AddHostedService<ConfidenceRecalculationService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

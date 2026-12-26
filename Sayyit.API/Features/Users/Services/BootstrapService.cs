@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Sayyit.API.Features.Users.Persistence;
 using Sayyit.API.Infrastructure.Errors;
 using Sayyit.Contracts.User;
+using Sayyit.API.Features.Confidence;
 
 namespace Sayyit.API.Services;
 
@@ -10,11 +11,13 @@ public sealed class BootstrapService
 {
     private readonly IConfiguration _configuration;
     private readonly SayyitDbContext _dbContext;
+    private readonly ConfidenceActivityService _confidenceActivityService;
 
-    public BootstrapService(IConfiguration configuration, SayyitDbContext dbContext)
+    public BootstrapService(IConfiguration configuration, SayyitDbContext dbContext, ConfidenceActivityService confidenceActivityService)
     {
         _configuration = configuration;
         _dbContext = dbContext;
+        _confidenceActivityService = confidenceActivityService;
     }
 
     public async Task BootstrapAsync(UserBootstrap request, CancellationToken cancellationToken)
@@ -66,6 +69,7 @@ public sealed class BootstrapService
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await _confidenceActivityService.RecordLoginAsync(request.EntraObjectId, request.TenantId, DateTime.UtcNow, cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && sqlEx.Number is 2627 or 2601)
         {
