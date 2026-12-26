@@ -23,4 +23,14 @@ public sealed class SayyitUser
     public DateTime UpdatedUtc { get; set; }
 
     public DateTime? LastSeenUtc { get; set; }
+
+    public decimal Confidence { get; set; }
+
+    public DateTime? BanResetUtc { get; set; }
+
+    public DateTime? ConfidenceUpdatedUtc { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public bool IsDeleted { get; set; }
 }

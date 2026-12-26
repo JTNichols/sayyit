@@ -35,6 +35,11 @@
 
     LastSeenUtc DATETIME2(3) NULL,
 
+    Confidence DECIMAL(5,4) NOT NULL
+        CONSTRAINT DF_Users_Confidence DEFAULT (0),
+    BanResetUtc DATETIME2(7) NULL,
+    ConfidenceUpdatedUtc DATETIME2(7) NULL,
+
     CONSTRAINT UQ_Users_TenantId_EntraObjectId UNIQUE (TenantId, EntraObjectId),
     CONSTRAINT UQ_Users_UserName UNIQUE (UserName),
 
@@ -46,7 +51,8 @@
 
     CONSTRAINT CK_Users_LeftRightScore
         CHECK (LeftRightScore >= -1 AND LeftRightScore <= 1),
-    CONSTRAINT CK_Users_VoteCount CHECK (VoteCount >= 0)
+    CONSTRAINT CK_Users_VoteCount CHECK (VoteCount >= 0),
+    CONSTRAINT CK_Users_Confidence CHECK (Confidence BETWEEN 0 AND 1)
 );
 GO
 CREATE INDEX IX_Users_DisplayName

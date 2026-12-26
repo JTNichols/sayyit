@@ -67,7 +67,20 @@ public sealed class FeedController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Post>> GetDetailAsync(long postId, CancellationToken cancellationToken)
     {
-        var post = await _detailService.GetPostByIdAsync(postId, cancellationToken);
+        Guid? entraObjectId = null;
+        Guid? tenantId = null;
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var entraClaim = User.FindFirst("oid")?.Value ?? User.FindFirst("sub")?.Value;
+            var tenantClaim = User.FindFirst("tid")?.Value;
+            if (Guid.TryParse(entraClaim, out var parsedEntra) && Guid.TryParse(tenantClaim, out var parsedTenant))
+            {
+                entraObjectId = parsedEntra;
+                tenantId = parsedTenant;
+            }
+        }
+
+        var post = await _detailService.GetPostByIdAsync(postId, cancellationToken, entraObjectId, tenantId);
         if (post is null)
         {
             return NotFound();

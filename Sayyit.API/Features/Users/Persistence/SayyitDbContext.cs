@@ -3,6 +3,7 @@ using Sayyit.API.Features.Posts.Persistence;
 using Sayyit.API.Features.Posts.Votes;
 using Sayyit.API.Features.Users.Persistence;
 using Sayyit.Contracts.Features.Posts;
+using Sayyit.API.Features.Confidence;
 
 namespace Sayyit.API.Services;
 
@@ -12,6 +13,8 @@ public sealed class SayyitDbContext(DbContextOptions<SayyitDbContext> options) :
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostVote> Votes => Set<PostVote>();
     public DbSet<PostVoteAudit> Audit => Set<PostVoteAudit>();
+    public DbSet<UserActivityDay> UserActivityDays => Set<UserActivityDay>();
+    public DbSet<ConfidenceSnapshot> ConfidenceSnapshots => Set<ConfidenceSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,11 +59,41 @@ public sealed class SayyitDbContext(DbContextOptions<SayyitDbContext> options) :
             entity.Property(user => user.LastSeenUtc)
                 .HasPrecision(3);
 
+            entity.Property(user => user.Confidence)
+                .HasPrecision(5, 4)
+                .HasDefaultValue(0m);
+
+            entity.Property(user => user.BanResetUtc).HasPrecision(7);
+            entity.Property(user => user.ConfidenceUpdatedUtc).HasPrecision(7);
+
+            entity.Property(user => user.IsActive).HasDefaultValue(true);
+            entity.Property(user => user.IsDeleted).HasDefaultValue(false);
+
             entity.HasIndex(user => new { user.TenantId, user.EntraObjectId })
                 .IsUnique();
 
             entity.HasIndex(user => user.UserName)
                 .IsUnique();
+        });
+
+        modelBuilder.Entity<UserActivityDay>(entity =>
+        {
+            entity.ToTable("UserActivityDays", "auth");
+            entity.HasKey(day => new { day.UserId, day.ActivityDateUtc });
+            entity.Property(day => day.ActivityDateUtc).HasColumnType("date");
+        });
+
+        modelBuilder.Entity<ConfidenceSnapshot>(entity =>
+        {
+            entity.ToTable("ConfidenceSnapshots", "auth");
+            entity.HasKey(snapshot => new { snapshot.SnapshotDateUtc, snapshot.UserId });
+            entity.Property(snapshot => snapshot.SnapshotDateUtc).HasColumnType("date");
+            entity.Property(snapshot => snapshot.Confidence).HasPrecision(5, 4);
+            entity.Property(snapshot => snapshot.EMail).HasPrecision(5, 4);
+            entity.Property(snapshot => snapshot.Phone).HasPrecision(5, 4);
+            entity.Property(snapshot => snapshot.A).HasPrecision(5, 4);
+            entity.Property(snapshot => snapshot.P).HasPrecision(5, 4);
+            entity.Property(snapshot => snapshot.R).HasPrecision(5, 4);
         });
     }
 }
