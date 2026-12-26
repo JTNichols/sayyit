@@ -3,11 +3,10 @@ Creates deterministic replies below existing, non-deleted top-level posts.
 
 EXEC [content].[CreatePostTree] @Seed = 42, @MaxChildren = 4, @MaxDepth = 3;
 
-Children and depth are limited to 10 and 5 respectively. For an initially
-childless root the maximum number of new posts is SUM(@MaxChildren^k), where
-k = 1..@MaxDepth (at most 111,110). Existing descendants can increase the
-number of eligible parents. Deleted posts and their subtrees are skipped, but
-deleted children still count as existing children.
+Children and depth are limited to 10 and 5 respectively. The maximum number
+of new posts per root is SUM(@MaxChildren^k), where k = 1..@MaxDepth
+(at most 111,110). The procedure requires no existing replies, including
+deleted replies. Deleted top-level posts are skipped.
 
 Scores range from -1.0000 to 1.0000. Side is independently selected from
 -1, 0, and 1. Bodies use the top-level seed alphabet and are 7..1000
@@ -93,6 +92,9 @@ BEGIN
 		SELECT [PostId], [CreatedUtc]
 		FROM [content].[Posts] WITH (TABLOCKX, HOLDLOCK)
 		WHERE [ParentPostId] IS NULL AND [IsDeleted] = 0;
+
+		IF EXISTS (SELECT 1 FROM [content].[Posts] WHERE [ParentPostId] IS NOT NULL)
+			THROW 50004, 'CreatePostTree can not run with existing replies.', 1;
 
 		INSERT INTO #Users ([RowNumber], [UserId])
 		SELECT ROW_NUMBER() OVER (ORDER BY [UserId]), [UserId]
