@@ -68,17 +68,13 @@ else
             {
                 <p role="status">Loading replies...</p>
             }
-            else if (!string.IsNullOrWhiteSpace(ReplyError))
+            else if (IsRetryingReplies)
             {
-                <p role="alert">@ReplyError</p>
-                <button type="button" @onclick="ReloadRepliesAsync">Retry replies</button>
+                <p role="status">Retrying replies...</p>
             }
-            else
+            @foreach (var reply in Replies)
             {
-                @foreach (var reply in Replies)
-                {
-                    <PostReply @key="reply.PostId" Reply="reply" />
-                }
+                <PostReply @key="reply.PostId" Reply="reply" />
             }
         </section>
     </article>

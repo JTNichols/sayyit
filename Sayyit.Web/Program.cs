@@ -25,7 +25,7 @@ namespace Sayyit.Web
             builder.Services.AddScoped<CurrentUserScoreClient>();
             builder.Services.AddScoped<CreatePostService>();
             builder.Services.AddScoped<VoteClient>();
-                        builder.Services.AddScoped<ReplyClient>();
+            builder.Services.AddScoped<ReplyClient>();
 
             var configuredAuthority = builder.Configuration["AzureAd:Authority"];
             var configuredClientId = builder.Configuration["AzureAd:ClientId"];
