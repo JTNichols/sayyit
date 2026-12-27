@@ -38,6 +38,12 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
             .HasConversion<short>()
             .IsRequired();
 
+        entity.Property(post => post.ReplierSide)
+            .HasConversion<short?>();
+
+        entity.Property(post => post.ReplyResponse)
+            .HasPrecision(9, 8);
+
         entity.Property(post => post.CreatedUtc)
             .HasPrecision(7)
             .IsRequired()

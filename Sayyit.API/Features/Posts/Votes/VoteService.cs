@@ -81,16 +81,20 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
         }
         voter.UpdatedUtc = now;
         await db.SaveChangesAsync(cancellationToken);
-
-        if (post.Side != PostSide.Middle)
-        {
-            var aggregate = await db.Votes.Where(x => x.PostId == postId)
-                .GroupBy(x => x.PostId)
-                .Select(g => new { Count = g.Count(), Sum = g.Sum(x => x.Response) })
-                .SingleOrDefaultAsync(cancellationToken);
-            post.LeftRightScore = scoring.PostScore(post.Side, aggregate?.Sum ?? 0m, aggregate?.Count ?? 0);
-            post.UpdatedUtc = now;
-        }
+        
+        // Recalculate the post's score based on the new vote and any existing replies
+        var voteAggregate = await db.Votes.Where(x => x.PostId == postId)
+            .GroupBy(x => x.PostId)
+            .Select(g => new { Count = g.Count(), Sum = g.Sum(x => x.Response) })
+            .SingleOrDefaultAsync(cancellationToken);
+        var replyAggregate = await db.Posts.Where(x => x.ParentPostId == postId && !x.IsDeleted && x.ReplyResponse.HasValue)
+            .GroupBy(x => x.ParentPostId)
+            .Select(g => new { Count = g.Count(), Sum = g.Sum(x => x.ReplyResponse!.Value) })
+            .SingleOrDefaultAsync(cancellationToken);
+        var responseCount = (voteAggregate?.Count ?? 0) + (replyAggregate?.Count ?? 0);
+        var responseSum = (voteAggregate?.Sum ?? 0m) + (replyAggregate?.Sum ?? 0m);
+        post.LeftRightScore = scoring.PostScore(post.Side, responseSum, responseCount);
+        post.UpdatedUtc = now;
         await db.SaveChangesAsync(cancellationToken);
         await RecalculateUserAsync(voter, cancellationToken);
         if (post.LeftRightScore != audit.PostScoreBefore)
@@ -104,7 +108,10 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
         await transaction.CommitAsync(cancellationToken);
         return new(VoteResultStatus.Success, state);
     }
-
+    
+    /// <summary>
+    /// Recalculates the user's score based on their posts and votes.
+    /// </summary>
     public async Task RecalculateUserAsync(SayyitUser user, CancellationToken cancellationToken)
     {
         var posts = db.Posts.Where(x => x.UserId == user.UserId && !x.IsDeleted);
@@ -113,7 +120,10 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
         user.LeftRightScore = scoring.UserScore(sum, count, user.VoteEvidenceSum, user.VoteCount);
         user.UpdatedUtc = DateTime.UtcNow;
     }
-
+    
+    /// <summary>
+    /// Retrieves the current vote state for a post and user.
+    /// </summary>
     private async Task<VoteState> GetStateAsync(Post post, Guid userId, CancellationToken cancellationToken)
     {
         var votes = db.Votes.AsNoTracking().Where(x => x.PostId == post.PostId);

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Sayyit.Contracts.Features.Posts
 {
@@ -23,6 +24,12 @@ namespace Sayyit.Contracts.Features.Posts
         public bool IsDeleted { get; set; }
 
         public decimal LeftRightScore { get; set; }
+
+        [JsonIgnore]
+        public PostSide? ReplierSide { get; set; }
+
+        [JsonIgnore]
+        public decimal? ReplyResponse { get; set; }
 
         public int LikeCount { get; set; }
 

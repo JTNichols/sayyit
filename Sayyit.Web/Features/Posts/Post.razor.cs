@@ -6,6 +6,7 @@ using Sayyit.Web.Features.Posts.Services;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Components.Routing;
 using PostContract = Sayyit.Contracts.Features.Posts.Post;
 
 namespace Sayyit.Web.Features.Posts
@@ -19,6 +20,8 @@ namespace Sayyit.Web.Features.Posts
         public bool LinkToDetail { get; set; }
 
         [Inject] private VoteClient VoteClient { get; set; } = default!;
+        [Inject] private ReplyClient ReplyClient { get; set; } = default!;
+        [Inject] private NavigationManager Navigation { get; set; } = default!;
         [CascadingParameter] private Task<AuthenticationState> AuthenticationStateTask { get; set; } = default!;
 
         private VoteState? CurrentVote { get; set; }
@@ -28,6 +31,11 @@ namespace Sayyit.Web.Features.Posts
         private long? LoadedPostId { get; set; }
         private Task<AuthenticationState>? LoadedAuthentication { get; set; }
         private long StateVersion { get; set; }
+        private bool IsReplyFormOpen { get; set; }
+        private bool IsLoadingReplies { get; set; }
+        private string? ReplyError { get; set; }
+        private readonly List<PostSummary> Replies = [];
+        private long? LoadedRepliesPostId { get; set; }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -43,6 +51,12 @@ namespace Sayyit.Web.Features.Posts
             var version = ++StateVersion;
             var postId = PostModel.PostId;
             LoadedPostId = postId;
+            if (LoadedRepliesPostId != postId)
+            {
+                LoadedRepliesPostId = postId;
+                Replies.Clear();
+                _ = LoadRepliesAsync(postId);
+            }
             LoadedAuthentication = AuthenticationStateTask;
             CurrentVote = null;
             VoteError = null;
@@ -62,6 +76,66 @@ namespace Sayyit.Web.Features.Posts
                 if (version == StateVersion) VoteError = DescribeVoteError(ex);
             }
             finally { if (version == StateVersion) IsVoting = false; }
+        }
+
+        private async Task OpenReplyAsync()
+        {
+            if (PostModel is null) return;
+            var authenticated = (await AuthenticationStateTask).User.Identity?.IsAuthenticated == true;
+            if (!authenticated)
+            {
+                Navigation.NavigateToLogin("authentication/login");
+                return;
+            }
+            IsReplyFormOpen = true;
+        }
+
+        private void CloseReplyForm() => IsReplyFormOpen = false;
+
+        private async Task LoadRepliesAsync(long postId)
+        {
+            IsLoadingReplies = true;
+            ReplyError = null;
+            var version = StateVersion;
+            try
+            {
+                var page = await ReplyClient.GetRepliesAsync(postId);
+                if (version == StateVersion)
+                {
+                    Replies.Clear();
+                    Replies.AddRange(page.Replies);
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidDataException or TaskCanceledException)
+            {
+                if (version == StateVersion) ReplyError = "Unable to load replies right now.";
+            }
+            finally
+            {
+                if (version == StateVersion) IsLoadingReplies = false;
+            }
+        }
+
+        private async Task ReloadRepliesAsync()
+        {
+            if (PostModel is null) return;
+            await LoadRepliesAsync(PostModel.PostId);
+        }
+
+        private async Task HandleRepliedAsync(ReplyResponse response)
+        {
+            if (PostModel is null) return;
+            PostModel.LeftRightScore = response.UpdatedParentScore;
+            Replies.Insert(0, new PostSummary
+            {
+                PostId = response.Reply.PostId,
+                ParentPostId = PostModel.PostId,
+                AuthorDisplayName = response.Reply.AuthorDisplayName,
+                Body = response.Reply.Body,
+                Side = response.Reply.Side,
+                CreatedUtc = response.Reply.CreatedUtc
+            });
+            await InvokeAsync(StateHasChanged);
         }
 
         private async Task ReloadVoteAsync()

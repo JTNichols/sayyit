@@ -39,6 +39,7 @@ else
                 <span role="alert">@VoteError</span>
                 <button type="button" disabled="@IsVoting" @onclick="ReloadVoteAsync">Refresh vote</button>
             }
+            <button type="button" @onclick="OpenReplyAsync">Reply</button>
             <span> 
                 @if (PostModel.UpdatedUtc is DateTime updatedUtc)
                 {
@@ -55,5 +56,30 @@ else
             </span>
              
         </footer>
+
+        @if (IsReplyFormOpen)
+        {
+            <ReplyForm IsOpen="true" ParentPostId="@PostModel.PostId" ParentScore="@PostModel.LeftRightScore"
+                       OnClose="CloseReplyForm" OnReplied="HandleRepliedAsync" />
+        }
+
+        <section class="post__replies" aria-label="Replies">
+            @if (IsLoadingReplies)
+            {
+                <p role="status">Loading replies...</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(ReplyError))
+            {
+                <p role="alert">@ReplyError</p>
+                <button type="button" @onclick="ReloadRepliesAsync">Retry replies</button>
+            }
+            else
+            {
+                @foreach (var reply in Replies)
+                {
+                    <PostReply @key="reply.PostId" Reply="reply" />
+                }
+            }
+        </section>
     </article>
 }

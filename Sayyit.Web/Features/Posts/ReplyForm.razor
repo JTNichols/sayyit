@@ -1,0 +1,55 @@
+@using Sayyit.Contracts.Features.Posts
+
+@if (!IsOpen)
+{
+    return;
+}
+
+<div class="reply-form__overlay" @onclick="HandleOverlayClickAsync">
+    <section class="reply-form__modal" role="dialog" aria-modal="true" aria-label="Reply to post" @onclick:stopPropagation="true">
+        <header class="reply-form__header">
+            <h2>Reply</h2>
+            <button type="button" class="reply-form__close" aria-label="Close" @onclick="CloseAsync" disabled="@IsSubmitting">×</button>
+        </header>
+
+        <EditForm Model="Draft" OnValidSubmit="HandleSubmitAsync">
+            <InputTextArea class="reply-form__body" @bind-Value="Draft.Body" />
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <p role="alert">@ErrorMessage</p>
+            }
+
+            @if (IsLoadingScore)
+            {
+                <p role="status">Loading your side...</p>
+            }
+            else
+            {
+                <label for="reply-side">Side</label>
+                <select id="reply-side" value="@SelectedSideValue" @onchange="HandleSideChanged" disabled="@IsSubmitting">
+                    @if (UserSide != PostSide.Middle)
+                    {
+                        <option value="@((short)UserSide)">@SideName(UserSide)</option>
+                        <option value="0">Center</option>
+                        <option value="@((short)OppositeSide)">@SideName(OppositeSide)</option>
+                    }
+                    else
+                    {
+                        <option value="-1">Left</option>
+                        <option value="0">Center</option>
+                        <option value="1">Right</option>
+                    }
+                </select>
+                <p class="reply-form__note">@SideNote</p>
+                <p class="reply-form__score">Current parent score: @ParentScore.ToString("0.####")</p>
+            }
+
+            <div class="reply-form__actions">
+                <button type="submit" disabled="@(!IsValid || IsSubmitting || IsLoadingScore)">
+                    @(IsSubmitting ? "Replying..." : "Reply")
+                </button>
+            </div>
+        </EditForm>
+    </section>
+</div>
