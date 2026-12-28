@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.JSInterop;
+using Sayyit.Contracts.Features.Feed;
 using Sayyit.Contracts.Features.Posts;
 using Sayyit.Web.Features.Feed.Services;
 using Sayyit.Web.Features.User.Services;
@@ -167,6 +168,41 @@ public partial class Feed : IAsyncDisposable
     }
 
     private void CloseCreatePostForm() => IsCreatePostFormOpen = false;
+
+    private static void HandleReplied(PostContract post, ReplyResponse response)
+    {
+        var created = response.Reply;
+        if (created.ParentPostId != post.PostId) return;
+
+        var reply = new PostSummary
+        {
+            PostId = created.PostId,
+            ParentPostId = post.PostId,
+            AuthorDisplayName = created.AuthorDisplayName,
+            Body = FeedReplyPreview.TruncateBody(created.Body),
+            Side = created.Side,
+            CreatedUtc = created.CreatedUtc
+        };
+
+        switch (reply.Side)
+        {
+            case PostSide.Left:
+                if (IsNewer(reply, post.LeftReply)) post.LeftReply = reply;
+                post.MiddleReply = null;
+                break;
+            case PostSide.Right:
+                if (IsNewer(reply, post.RightReply)) post.RightReply = reply;
+                post.MiddleReply = null;
+                break;
+            case PostSide.Middle when post.LeftReply is null && post.RightReply is null:
+                if (IsNewer(reply, post.MiddleReply)) post.MiddleReply = reply;
+                break;
+        }
+    }
+
+    private static bool IsNewer(PostSummary candidate, PostSummary? current) =>
+        current is null || candidate.CreatedUtc > current.CreatedUtc ||
+        (candidate.CreatedUtc == current.CreatedUtc && candidate.PostId > current.PostId);
 
     public async ValueTask DisposeAsync()
     {

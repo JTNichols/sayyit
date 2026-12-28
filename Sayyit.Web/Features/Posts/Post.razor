@@ -63,19 +63,22 @@ else
                        OnClose="CloseReplyForm" OnReplied="HandleRepliedAsync" />
         }
 
-        <section class="post__replies" aria-label="Replies">
-            @if (IsLoadingReplies)
-            {
-                <p role="status">Loading replies...</p>
-            }
-            else if (IsRetryingReplies)
-            {
-                <p role="status">Retrying replies...</p>
-            }
-            @foreach (var reply in Replies)
-            {
-                <PostReply @key="reply.PostId" Reply="reply" />
-            }
-        </section>
+        @if (ShowReplies)
+        {
+            <section class="post__replies" aria-label="Replies">
+                @if (IsLoadingReplies)
+                {
+                    <p role="status">Loading replies...</p>
+                }
+                else if (IsRetryingReplies)
+                {
+                    <p role="status">Retrying replies...</p>
+                }
+                @foreach (var reply in Replies)
+                {
+                    <PostReply @key="reply.PostId" Reply="reply" />
+                }
+            </section>
+        }
     </article>
 }

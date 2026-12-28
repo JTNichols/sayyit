@@ -38,5 +38,7 @@ namespace Sayyit.Contracts.Features.Posts
         public PostSummary? LeftReply { get; set; }
 
         public PostSummary? RightReply { get; set; }
+
+        public PostSummary? MiddleReply { get; set; }
     }
 }

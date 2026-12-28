@@ -9,7 +9,6 @@ namespace Sayyit.API.Features.Feed.Services;
 
 public sealed class DefaultFeedService(FeedDbContext dbContext)
 {
-    private const int ReplyBodyLimit = 100;
     private const FeedSort DefaultSort = FeedSort.Newest;
 
     public async Task<FeedPage> GetPageAsync(
@@ -83,7 +82,7 @@ public sealed class DefaultFeedService(FeedDbContext dbContext)
                     PostId = reply.PostId,
                     ParentPostId = reply.ParentPostId!.Value,
                     AuthorDisplayName = user.DisplayName,
-                    Body = reply.Body.Substring(0, ReplyBodyLimit + 1),
+                    Body = reply.Body.Substring(0, FeedReplyPreview.BodyLimit + 1),
                     Side = reply.Side,
                     CreatedUtc = reply.CreatedUtc
                 });
@@ -97,28 +96,15 @@ public sealed class DefaultFeedService(FeedDbContext dbContext)
         foreach (var post in posts)
         {
             var children = repliesByParent[post.PostId];
-            var left = children.FirstOrDefault(reply => reply.Side == PostSide.Left);
-            var right = children.FirstOrDefault(reply => reply.Side == PostSide.Right);
-            var middle = children.FirstOrDefault(reply => reply.Side == PostSide.Middle);
+            post.LeftReply = children.FirstOrDefault(reply => reply.Side == PostSide.Left);
+            post.RightReply = children.FirstOrDefault(reply => reply.Side == PostSide.Right);
+            post.MiddleReply = post.LeftReply is null && post.RightReply is null
+                ? children.FirstOrDefault(reply => reply.Side == PostSide.Middle)
+                : null;
 
-            post.LeftReply = left ?? middle;
-            post.RightReply = right ?? (left is null ? null : middle);
-
-            if (post.LeftReply is not null) TruncateBody(post.LeftReply);
-            if (post.RightReply is not null) TruncateBody(post.RightReply);
-        }
-    }
-
-    private static void TruncateBody(PostSummary reply)
-    {
-        if (reply.Body.Length > ReplyBodyLimit)
-        {
-            var length = ReplyBodyLimit;
-            if (char.IsHighSurrogate(reply.Body[length - 1]) && char.IsLowSurrogate(reply.Body[length]))
-            {
-                length--;
-            }
-            reply.Body = reply.Body[..length].TrimEnd() + "...";
+            if (post.LeftReply is not null) post.LeftReply.Body = FeedReplyPreview.TruncateBody(post.LeftReply.Body);
+            if (post.RightReply is not null) post.RightReply.Body = FeedReplyPreview.TruncateBody(post.RightReply.Body);
+            if (post.MiddleReply is not null) post.MiddleReply.Body = FeedReplyPreview.TruncateBody(post.MiddleReply.Body);
         }
     }
 

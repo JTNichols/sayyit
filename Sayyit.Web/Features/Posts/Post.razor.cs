@@ -19,6 +19,12 @@ namespace Sayyit.Web.Features.Posts
         [Parameter]
         public bool LinkToDetail { get; set; }
 
+        [Parameter]
+        public bool ShowReplies { get; set; } = true;
+
+        [Parameter]
+        public EventCallback<ReplyResponse> OnReplied { get; set; }
+
         [Inject] private VoteClient VoteClient { get; set; } = default!;
         [Inject] private ReplyClient ReplyClient { get; set; } = default!;
         [Inject] private NavigationManager Navigation { get; set; } = default!;
@@ -60,7 +66,16 @@ namespace Sayyit.Web.Features.Posts
 
             var postId = PostModel.PostId;
             Task replyLoad = Task.CompletedTask;
-            if (LoadedRepliesPostId != postId)
+            if (!ShowReplies)
+            {
+                CancelReplyLoad();
+                LoadedRepliesPostId = null;
+                Replies.Clear();
+                RepliesCreatedDuringLoad.Clear();
+                IsLoadingReplies = false;
+                IsRetryingReplies = false;
+            }
+            else if (LoadedRepliesPostId != postId)
             {
                 CancelReplyLoad();
                 LoadedRepliesPostId = postId;
@@ -200,6 +215,12 @@ namespace Sayyit.Web.Features.Posts
         {
             if (IsDisposed || PostModel is null || response.Reply.ParentPostId != PostModel.PostId) return;
             PostModel.LeftRightScore = response.UpdatedParentScore;
+            if (!ShowReplies)
+            {
+                await OnReplied.InvokeAsync(response);
+                return;
+            }
+
             var reply = new PostSummary
             {
                 PostId = response.Reply.PostId,
