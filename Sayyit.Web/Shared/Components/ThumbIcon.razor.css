@@ -1,0 +1,7 @@
+.thumb-icon {
+    flex: 0 0 auto;
+}
+
+.thumb-icon--down {
+    transform: rotate(180deg);
+}

@@ -1,10 +1,12 @@
-﻿@if (PostModel is null)
+﻿@using Sayyit.Web.Shared.Components
+
+@if (PostModel is null)
 {
     <p>Post unavailable.</p>
 }
 else
 {
-    <article class="post">
+    <article class="post @ScoreClass(PostModel.LeftRightScore)">
         <header class="post__header">
             <span class="post__user-id">@PostModel.AuthorDisplayName</span>
         </header>
@@ -20,19 +22,35 @@ else
 
         <footer class="post__footer" aria-label="Post details">
             <span>Post score: @PostModel.LeftRightScore</span>
-            <span>Likes: @PostModel.LikeCount | Dislikes: @PostModel.DislikeCount</span>
             @if (IsAuthenticated)
             {
-                <button type="button" disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" 
+                <button type="button" class="post__vote post__vote--like" aria-label="Like" title="Like"
+                    aria-describedby="@($"post-{PostModel.PostId}-likes")"
+                    disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" 
                     aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Like ? "true" : "false")" 
                     @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Like)">
-                        Like
+                        <ThumbIcon />
+                        <span id="@($"post-{PostModel.PostId}-likes")">@PostModel.LikeCount<span class="visually-hidden"> likes</span></span>
                 </button>
-                <button type="button" disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" 
+                <button type="button" class="post__vote post__vote--dislike" aria-label="Dislike" title="Dislike"
+                    aria-describedby="@($"post-{PostModel.PostId}-dislikes")"
+                    disabled="@(IsVoting || CurrentVote is null || CurrentVote.IsOwnPost)" 
                     aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Dislike ? "true" : "false")" 
                     @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Dislike)">
-                        Dislike
+                        <ThumbIcon IsDown="true" />
+                        <span id="@($"post-{PostModel.PostId}-dislikes")">@PostModel.DislikeCount<span class="visually-hidden"> dislikes</span></span>
                 </button>
+            }
+            else
+            {
+                <span class="post__vote-count">
+                    <ThumbIcon />
+                    <span>@PostModel.LikeCount<span class="visually-hidden"> likes</span></span>
+                </span>
+                <span class="post__vote-count">
+                    <ThumbIcon IsDown="true" />
+                    <span>@PostModel.DislikeCount<span class="visually-hidden"> dislikes</span></span>
+                </span>
             }
             @if (!string.IsNullOrWhiteSpace(VoteError))
             {

@@ -284,6 +284,14 @@ namespace Sayyit.Web.Features.Posts
             }
             : "Unable to update voting right now.";
 
+        // Same Left/Center/Right thresholds as the post side rules in the readme.
+        private static string ScoreClass(decimal score) => score switch
+        {
+            < -0.1m => "post--score-left",
+            > 0.1m => "post--score-right",
+            _ => "post--score-center"
+        };
+
         private static DateTime AsUtc(DateTime value) =>
             value.Kind switch
             {

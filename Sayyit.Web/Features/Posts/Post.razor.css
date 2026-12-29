@@ -56,3 +56,46 @@
     .post__footer > span {
         flex: 0 0 auto;
     }
+
+.post__vote,
+.post__vote-count {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.25rem;
+    color: #667085;
+}
+
+.post__vote {
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: none;
+    cursor: pointer;
+}
+
+.post--score-left .post__vote--like[aria-pressed="true"],
+.post--score-right .post__vote--dislike[aria-pressed="true"] {
+    color: #1d4ed8;
+}
+
+.post--score-right .post__vote--like[aria-pressed="true"],
+.post--score-left .post__vote--dislike[aria-pressed="true"] {
+    color: #dc2626;
+}
+
+.post--score-center .post__vote[aria-pressed="true"] {
+    color: #7c3aed;
+}
+
+.post__vote:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Inset so the footer's scroll container does not clip the outline. */
+.post__vote:focus-visible {
+    outline: 2px solid #174e96;
+    outline-offset: -2px;
+}
