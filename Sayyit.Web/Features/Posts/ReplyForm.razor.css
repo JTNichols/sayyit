@@ -25,6 +25,6 @@
 
 .reply-form__header h2 { margin: 0; }
 .reply-form__close { border: 0; background: transparent; font-size: 1.5rem; }
-.reply-form__body { width: 100%; min-height: 8rem; margin: 1rem 0; }
+::deep .reply-form__body { display: block; width: 100%; box-sizing: border-box; min-height: 8rem; margin: 1rem 0; }
 .reply-form__note { margin: 0.75rem 0 0.25rem; }
 .reply-form__score { color: #667085; }

@@ -82,3 +82,134 @@
         </ul>
     </section>
 </article>
+
+        ARTICLE II
+<section id="left-right-score">
+    <h2>How Your Left/Right Score Works</h2>
+
+    <p>
+        Every Sayyit user has a <strong>Left/Right Score</strong> between <strong>-1</strong> (furthest left)
+        and <strong>+1</strong> (furthest right). The score is public, and it is calculated by a fixed formula
+        that anyone can inspect. No moderator or administrator sets it by hand.
+    </p>
+
+    <h3>The short version</h3>
+    <ul>
+        <li>Your score reflects <em>what you post</em> and <em>how you vote</em>.</li>
+        <li>New users start at 0 (neutral).</li>
+        <li>Your score moves quickly at first, then more slowly as you build a history.</li>
+        <li>Your score settles toward the average of your activity. A long, consistent history is hard to change quickly.</li>
+    </ul>
+
+    <h3>What counts as activity</h3>
+    <p>
+        Your score is built from two kinds of activity. Together they make up your
+        <strong>activity count</strong>, called <code>N</code>.
+    </p>
+    <ul>
+        <li>
+            <strong>Posts.</strong> Each of your non-deleted posts counts as 1. Replies count as posts.
+            Each post has its own Left/Right Score, which is calculated and updated independently of yours.
+        </li>
+        <li>
+            <strong>Votes.</strong> Each of your currently active votes counts as 0.2, regardless of direction.
+            You can have only one active vote per post. Votes count for less than posts, so 5 votes add as much to
+            <code>N</code> as 1 post.
+        </li>
+    </ul>
+
+    <p><code>N = post_count + α × vote_count</code></p>
+
+    <h3>What your activity says about you</h3>
+    <p>Each piece of activity gives a piece of evidence about where you stand.</p>
+    <ul>
+        <li><strong>Your posts:</strong> the evidence is the score of each post you wrote.</li>
+        <li>
+            <strong>Your votes:</strong> the evidence is the direction of your vote (+1 or -1) multiplied by the
+            post's score immediately before you voted. Voting for a right-leaning post counts toward the right,
+            and voting against it counts toward the left.
+        </li>
+    </ul>
+
+    <p>
+        Your <strong>mean</strong> is the weighted average of all this evidence. Votes are weighted by 0.2 and
+        posts by 1:
+    </p>
+    <p><code>mean = (sum of your post scores + α × sum of your vote evidence) / N</code></p>
+
+    <h3>Your final score</h3>
+    <p>
+        Your score is your mean, scaled by a confidence factor that grows with your activity:
+    </p>
+    <p><code>LeftRightScore = (1 − e<sup>−λ × N</sup>) × mean</code></p>
+    <p>
+        The confidence factor starts at 0 and climbs toward 1 as <code>N</code> grows. This stops a single post or
+        vote from placing someone at an extreme. A new user's score starts near neutral and then moves toward their
+        mean as they take part.
+    </p>
+
+    <h3>The constants</h3>
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr><th>Constant</th><th>Value</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>α (alpha)</td><td>0.2</td><td>How much a vote counts relative to a post.</td></tr>
+            <tr><td>λ (lambda)</td><td>0.1</td><td>How quickly the confidence factor grows.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>How fast does a score build up?</h3>
+    <p>
+        The table shows the confidence factor at different activity counts. It is the share of your mean that
+        shows up in your score.
+    </p>
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr><th>Activity count (N)</th><th>Share of your mean in your score</th><th>Roughly equals</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td>9.5%</td><td>1 post</td></tr>
+            <tr><td>5</td><td>39%</td><td>5 posts</td></tr>
+            <tr><td>10</td><td>63%</td><td>10 posts</td></tr>
+            <tr><td>20</td><td>86%</td><td>20 posts</td></tr>
+            <tr><td>30</td><td>95%</td><td>30 posts, or 150 votes</td></tr>
+            <tr><td>50</td><td>99.3%</td><td>50 posts</td></tr>
+            <tr><td>100+</td><td>about 100%</td><td>100 posts, or 500 votes</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Examples</h3>
+    <ul>
+        <li>
+            <strong>New user, one post.</strong> Suppose your first post has a score of +0.8. Your mean is 0.8,
+            but <code>N</code> = 1, so your score is about 0.8 × 0.095 = <strong>+0.08</strong>.
+        </li>
+        <li>
+            <strong>Active poster.</strong> You have 10 posts that average +0.8 and no votes. Your mean is 0.8 and
+            your confidence factor is 0.63, so your score is about <strong>+0.51</strong>.
+        </li>
+        <li>
+            <strong>Long-time user.</strong> You have 1,000 activity points and a mean of +0.5. Your confidence
+            factor is essentially 1, so your score is <strong>+0.50</strong>.
+        </li>
+    </ul>
+
+    <h3>Things worth knowing</h3>
+    <ul>
+        <li>
+            <strong>Your score approaches your mean, not necessarily ±1.</strong> You only approach the extremes if
+            nearly all of your activity is at the extremes.
+        </li>
+        <li>
+            <strong>Deleted posts don't count.</strong> If you delete a post, it leaves your score calculation.
+        </li>
+        <li>
+            <strong>History carries weight.</strong> As your activity grows, each new post or vote changes your
+            average by less. A long record cannot be changed quickly.
+        </li>
+        <li>
+            <strong>The formula is public.</strong> The same rules apply to every user.
+        </li>
+    </ul>
+</section>
