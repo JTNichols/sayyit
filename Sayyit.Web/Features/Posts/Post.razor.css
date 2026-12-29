@@ -63,12 +63,30 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.25rem;
+    padding: 0.5rem 0 0;
     color: #667085;
 }
 
+/* In the flex flow so wide counts don't overlap neighbors or get clipped by the footer. */
+.post__vote-badge {
+    position: relative;
+    align-self: flex-start;
+    box-sizing: border-box;
+    min-width: 1.125rem;
+    margin: -0.5rem 0 0 -0.375rem;
+    padding: 0 0.25rem;
+    border: 1px solid #ffffff;
+    border-radius: 0.25rem;
+    background: #7c3aed;
+    color: #ffffff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1rem;
+    text-align: center;
+}
+
 .post__vote {
-    padding: 0.25rem;
+    padding: 0.5rem 0.25rem 0.25rem;
     border: 0;
     border-radius: 0.375rem;
     background: none;

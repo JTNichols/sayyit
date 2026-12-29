@@ -292,6 +292,21 @@ namespace Sayyit.Web.Features.Posts
             _ => "post--score-center"
         };
 
+        // Truncates rather than rounds, so 999,999 shows as 999K instead of 1000K.
+        private static string FormatCount(int count)
+        {
+            var (unit, suffix) = count switch
+            {
+                >= 1_000_000_000 => (1_000_000_000, "B"),
+                >= 1_000_000 => (1_000_000, "M"),
+                >= 1_000 => (1_000, "K"),
+                _ => (1, "")
+            };
+            var whole = count / unit;
+            var value = unit > 1 && whole < 10 ? count / (unit / 10) / 10m : whole;
+            return value.ToString("0.#", CultureInfo.CurrentCulture) + suffix;
+        }
+
         private static DateTime AsUtc(DateTime value) =>
             value.Kind switch
             {

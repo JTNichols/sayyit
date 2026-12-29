@@ -30,7 +30,8 @@ else
                     aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Like ? "true" : "false")" 
                     @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Like)">
                         <ThumbIcon />
-                        <span id="@($"post-{PostModel.PostId}-likes")">@PostModel.LikeCount<span class="visually-hidden"> likes</span></span>
+                        <span class="post__vote-badge" aria-hidden="true">@FormatCount(PostModel.LikeCount)</span>
+                        <span id="@($"post-{PostModel.PostId}-likes")" class="visually-hidden">@PostModel.LikeCount likes</span>
                 </button>
                 <button type="button" class="post__vote post__vote--dislike" aria-label="Dislike" title="Dislike"
                     aria-describedby="@($"post-{PostModel.PostId}-dislikes")"
@@ -38,18 +39,21 @@ else
                     aria-pressed="@(CurrentVote?.Direction == Sayyit.Contracts.Features.Posts.VoteDirection.Dislike ? "true" : "false")" 
                     @onclick="() => VoteAsync(Sayyit.Contracts.Features.Posts.VoteDirection.Dislike)">
                         <ThumbIcon IsDown="true" />
-                        <span id="@($"post-{PostModel.PostId}-dislikes")">@PostModel.DislikeCount<span class="visually-hidden"> dislikes</span></span>
+                        <span class="post__vote-badge" aria-hidden="true">@FormatCount(PostModel.DislikeCount)</span>
+                        <span id="@($"post-{PostModel.PostId}-dislikes")" class="visually-hidden">@PostModel.DislikeCount dislikes</span>
                 </button>
             }
             else
             {
                 <span class="post__vote-count">
                     <ThumbIcon />
-                    <span>@PostModel.LikeCount<span class="visually-hidden"> likes</span></span>
+                    <span class="post__vote-badge" aria-hidden="true">@FormatCount(PostModel.LikeCount)</span>
+                    <span class="visually-hidden">@PostModel.LikeCount likes</span>
                 </span>
                 <span class="post__vote-count">
                     <ThumbIcon IsDown="true" />
-                    <span>@PostModel.DislikeCount<span class="visually-hidden"> dislikes</span></span>
+                    <span class="post__vote-badge" aria-hidden="true">@FormatCount(PostModel.DislikeCount)</span>
+                    <span class="visually-hidden">@PostModel.DislikeCount dislikes</span>
                 </span>
             }
             @if (!string.IsNullOrWhiteSpace(VoteError))
