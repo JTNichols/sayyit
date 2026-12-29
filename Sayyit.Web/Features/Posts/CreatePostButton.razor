@@ -1,3 +1,6 @@
-<button type="button" class="@ButtonClass" disabled="@IsLoadingScore" @onclick="OpenCreatePostFormAsync">@ButtonText</button>
+<button type="button" class="@ButtonClass" disabled="@IsLoadingScore" @onclick="OpenCreatePostFormAsync">
+    <PostIcon />
+    @ButtonText
+</button>
 <CreatePostForm IsOpen="@IsCreatePostFormOpen" InitialSide="@InitialPostSide"
                 InitialSideWarning="@InitialSideWarning" OnClose="CloseCreatePostForm" />
