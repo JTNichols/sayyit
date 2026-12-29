@@ -27,6 +27,7 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         entity.Ignore(post => post.DislikeCount);
         entity.Ignore(post => post.LeftReply);
         entity.Ignore(post => post.RightReply);
+        entity.Ignore(post => post.MiddleReply);
 
         entity.Property(post => post.Body)
             .IsRequired();
@@ -37,6 +38,12 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         entity.Property(post => post.Side)
             .HasConversion<short>()
             .IsRequired();
+
+        entity.Property(post => post.ReplierSide)
+            .HasConversion<short?>();
+
+        entity.Property(post => post.ReplyResponse)
+            .HasPrecision(9, 8);
 
         entity.Property(post => post.CreatedUtc)
             .HasPrecision(7)

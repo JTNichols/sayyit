@@ -1,0 +1,30 @@
+.reply-form__overlay {
+    position: fixed;
+    z-index: 1050;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(16 24 40 / 55%);
+}
+
+.reply-form__modal {
+    width: min(34rem, 100%);
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.reply-form__header,
+.reply-form__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.reply-form__header h2 { margin: 0; }
+.reply-form__close { border: 0; background: transparent; font-size: 1.5rem; }
+.reply-form__body { width: 100%; min-height: 8rem; margin: 1rem 0; }
+.reply-form__note { margin: 0.75rem 0 0.25rem; }
+.reply-form__score { color: #667085; }

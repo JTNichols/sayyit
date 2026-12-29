@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Sayyit.Contracts.Features.Posts
 {
@@ -24,6 +25,12 @@ namespace Sayyit.Contracts.Features.Posts
 
         public decimal LeftRightScore { get; set; }
 
+        [JsonIgnore]
+        public PostSide? ReplierSide { get; set; }
+
+        [JsonIgnore]
+        public decimal? ReplyResponse { get; set; }
+
         public int LikeCount { get; set; }
 
         public int DislikeCount { get; set; }
@@ -31,5 +38,7 @@ namespace Sayyit.Contracts.Features.Posts
         public PostSummary? LeftReply { get; set; }
 
         public PostSummary? RightReply { get; set; }
+
+        public PostSummary? MiddleReply { get; set; }
     }
 }

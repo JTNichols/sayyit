@@ -11,6 +11,7 @@ using Sayyit.API.Features.Feed.Services;
 using Sayyit.API.Features.Posts.Persistence;
 using Sayyit.API.Features.Posts.Services;
 using Sayyit.API.Features.Posts.Votes;
+using Sayyit.API.Features.Posts.Replies;
 using Sayyit.API.Features.Users.Services;
 using Sayyit.API.Features.Confidence;
 using Sayyit.API.Infrastructure.Errors;
@@ -123,6 +124,7 @@ builder.Services.AddOptions<ConfidenceOptions>().Bind(builder.Configuration.GetS
     .Validate(x => x.IsValid(), "Invalid Confidence configuration.").ValidateOnStart();
 builder.Services.AddScoped<ScoringService>();
 builder.Services.AddScoped<VoteService>();
+builder.Services.AddScoped<ReplyService>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
