@@ -22,6 +22,7 @@
                 <div class="feed__replies">
                     @if (post.LeftReply is not null)
                     {
+                        <span class="feed__connector feed__connector--left" aria-hidden="true"></span>
                         <PostReply Reply="post.LeftReply" />
                     }
                     else
@@ -30,6 +31,7 @@
                     }
                     @if (post.RightReply is not null)
                     {
+                        <span class="feed__connector feed__connector--right" aria-hidden="true"></span>
                         <PostReply Reply="post.RightReply" />
                     }
                     else
