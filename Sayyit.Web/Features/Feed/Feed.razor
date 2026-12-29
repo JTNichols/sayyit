@@ -4,12 +4,9 @@
 <PageTitle>Feed</PageTitle>
 
 <section class="feed" aria-label="Feed">
-    <h1>Feed</h1>
     <AuthorizeView>
         <Authorized>
-            <button type="button" disabled="@IsLoadingScore" @onclick="OpenCreatePostFormAsync">New Post</button>
-            <CreatePostForm IsOpen="@IsCreatePostFormOpen" InitialSide="@InitialPostSide"
-                            InitialSideWarning="@InitialSideWarning" OnClose="CloseCreatePostForm" />
+            <CreatePostButton />
         </Authorized>
     </AuthorizeView>
 
