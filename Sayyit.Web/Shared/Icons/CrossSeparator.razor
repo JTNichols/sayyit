@@ -1,0 +1,25 @@
+@* CrossSeparator.razor *@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 100 160"
+     class="@Class"
+     style="height:@Height; width:auto; vertical-align:middle;"
+     role="separator" aria-hidden="true">
+    @* Blue stroke: outline, then fill *@
+    <polyline points="92,8 20,50 80,150" fill="none"
+              stroke="@OutlineColor" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10" />
+    <polyline points="92,8 20,50 80,150" fill="none"
+              stroke="@BlueColor" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="10" />
+    @* Red stroke (drawn on top): outline, then fill *@
+    <polyline points="8,8 80,50 20,150" fill="none"
+              stroke="@OutlineColor" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10" />
+    <polyline points="8,8 80,50 20,150" fill="none"
+              stroke="@RedColor" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="10" />
+</svg>
+
+@code {
+    [Parameter] public string RedColor { get; set; } = "#cc0000";
+    [Parameter] public string BlueColor { get; set; } = "#0a2a6b";
+    [Parameter] public string OutlineColor { get; set; } = "#0a1f3d";
+    [Parameter] public string Height { get; set; } = "1.2em";
+    [Parameter] public string? Class { get; set; }
+}

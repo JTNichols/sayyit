@@ -1,4 +1,5 @@
 ﻿@using Sayyit.Web.Shared.Components
+@using Sayyit.Web.Shared.Icons
 
 @if (PostModel is null)
 {
@@ -9,6 +10,21 @@ else
     <article class="post @ScoreClass(PostModel.LeftRightScore)">
         <header class="post__header">
             <span class="post__user-id">@PostModel.AuthorDisplayName</span>
+            <span aria-hidden="true"> <CrossSeparator /> </span>
+            <span>
+                @if (PostModel.UpdatedUtc is DateTime updatedUtc)
+                {
+                    <time datetime="@ToUtcIso(updatedUtc)">
+                        @ToLocalDisplay(updatedUtc)
+                    </time>
+                }
+                else
+                {
+                    <time datetime="@ToUtcIso(PostModel.CreatedUtc)">
+                        @ToLocalDisplay(PostModel.CreatedUtc)
+                    </time>
+                }
+            </span>
         </header>
 
         @if (LinkToDetail)
@@ -62,21 +78,6 @@ else
                 <button type="button" disabled="@IsVoting" @onclick="ReloadVoteAsync">Refresh vote</button>
             }
             <button type="button" @onclick="OpenReplyAsync">Reply</button>
-            <span> 
-                @if (PostModel.UpdatedUtc is DateTime updatedUtc)
-                {
-                    <time datetime="@ToUtcIso(updatedUtc)">
-                        @ToLocalDisplay(updatedUtc)
-                    </time>
-                }
-                else
-                { 
-                    <time datetime="@ToUtcIso(PostModel.CreatedUtc)">
-                        @ToLocalDisplay(PostModel.CreatedUtc)
-                    </time>
-                }
-            </span>
-             
         </footer>
 
         @if (IsReplyFormOpen)
