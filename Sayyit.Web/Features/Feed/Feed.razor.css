@@ -9,7 +9,7 @@
     margin-inline: auto;
 }
 
-.feed > button {
+.feed ::deep > button {
     align-self: flex-start;
 }
 
