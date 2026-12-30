@@ -13,7 +13,7 @@ else
             <span aria-hidden="true"> <CrossSeparator /> </span>
             <span>
                 @{ var displayUtc = PostModel.UpdatedUtc ?? PostModel.CreatedUtc; }
-                <time datetime="@ToUtcIso(displayUtc)">
+                <time>
                     @ToRelativeTime(displayUtc)
                 </time>
             </span>
