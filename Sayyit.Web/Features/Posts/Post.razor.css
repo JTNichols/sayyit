@@ -67,6 +67,10 @@
         flex: 0 0 auto;
     }
 
+.post__reply {
+    margin-left: auto;
+}
+
 .post__vote,
 .post__vote-count {
     position: relative;

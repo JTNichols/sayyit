@@ -69,7 +69,7 @@ else
                 <span role="alert">@VoteError</span>
                 <button type="button" disabled="@IsVoting" @onclick="ReloadVoteAsync">Refresh vote</button>
             }
-            <button type="button" @onclick="OpenReplyAsync">Reply</button>
+            <button type="button" class="post__reply" @onclick="OpenReplyAsync">Reply</button>
         </footer>
 
         @if (IsReplyFormOpen)
