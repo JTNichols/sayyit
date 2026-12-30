@@ -315,10 +315,34 @@ namespace Sayyit.Web.Features.Posts
                 _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
             };
 
-        private static string ToLocalDisplay(DateTime value) =>
-            AsUtc(value)
-                .ToLocalTime()
-                .ToString("g", CultureInfo.CurrentCulture);
+        private static string ToRelativeTime(DateTime value)
+        {
+            var elapsed = DateTime.UtcNow - AsUtc(value);
+            if (elapsed < TimeSpan.Zero)
+            {
+                elapsed = TimeSpan.Zero;
+            }
+
+            if (elapsed < TimeSpan.FromMinutes(1))
+            {
+                return $"{Math.Round(elapsed.TotalSeconds, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)}s";
+            }
+
+            if (elapsed < TimeSpan.FromHours(1))
+            {
+                return $"{Math.Round(elapsed.TotalMinutes, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)}m";
+            }
+
+            var (valueInUnits, suffix) = elapsed switch
+            {
+                _ when elapsed < TimeSpan.FromDays(1) => (elapsed.TotalHours, "h"),
+                _ when elapsed < TimeSpan.FromDays(30) => (elapsed.TotalDays, "d"),
+                _ when elapsed < TimeSpan.FromDays(365) => (elapsed.TotalDays / 7, "w"),
+                _ => (elapsed.TotalDays / 365, "y")
+            };
+
+            return $"{valueInUnits.ToString("0.#", CultureInfo.InvariantCulture)}{suffix}";
+        }
 
         private static string ToUtcIso(DateTime value) =>
             AsUtc(value).ToString("O", CultureInfo.InvariantCulture);

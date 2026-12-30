@@ -12,18 +12,10 @@ else
             <span class="post__user-id">@PostModel.AuthorDisplayName</span>
             <span aria-hidden="true"> <CrossSeparator /> </span>
             <span>
-                @if (PostModel.UpdatedUtc is DateTime updatedUtc)
-                {
-                    <time datetime="@ToUtcIso(updatedUtc)">
-                        @ToLocalDisplay(updatedUtc)
-                    </time>
-                }
-                else
-                {
-                    <time datetime="@ToUtcIso(PostModel.CreatedUtc)">
-                        @ToLocalDisplay(PostModel.CreatedUtc)
-                    </time>
-                }
+                @{ var displayUtc = PostModel.UpdatedUtc ?? PostModel.CreatedUtc; }
+                <time datetime="@ToUtcIso(displayUtc)">
+                    @ToRelativeTime(displayUtc)
+                </time>
             </span>
         </header>
 
