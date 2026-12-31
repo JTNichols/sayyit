@@ -61,6 +61,7 @@
     <Folder Include="auth\Tables\" />
     <Folder Include="Scripts" />
     <Folder Include="Scripts\TestData" />
+    <Folder Include="Scripts\Development" />
     <Folder Include="content" />
     <Folder Include="content\Tables" />
     <Folder Include="content\StoredProcedures" />
@@ -87,6 +88,7 @@
     </SqlCmdVariable>
     <None Include="Scripts\TestData\1_delete.sql" />
     <None Include="Scripts\TestData\2_top_level_seed.sql" />
+    <None Include="Scripts\Development\delete_replies.sql" />
     <None Include="Directory.Build.targets" />
   </ItemGroup>
 </Project>

@@ -47,6 +47,14 @@
         overflow-x: auto;
     }
 
+    .about-moderation .tanh-graph {
+        display: block;
+        width: 75%;
+        max-width: 100%;
+        height: auto;
+        margin: 1rem auto;
+    }
+
     .about-moderation .side {
         display: inline-block;
         padding: 0 0.5rem;
