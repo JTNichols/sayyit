@@ -16,11 +16,11 @@
         score = tanh(k × m)
     </p>
     <p>
-        tanh is the hyperbolic tangent function, which maps any real number to a value between -1 and 1 and produces scores that change more gradually near zero and more rapidly near -1 and 1.<br />
+        tanh is the hyperbolic tangent function, which maps any real number to a value between -1 and 1 and produces scores that change more quickly near zero and more slowly near the extremes.<br />
 
         <img class="tanh-graph" src="/images/tanh.png" alt="Graph of the hyperbolic tangent function" />
 
-        The sensitivity constant <code>k</code> determines how quickly the score approaches -1 or 1 as the average response <code>m</code> moves away from zero.<br />
+        <code>k</code> is a sensitivity constant determines how "steep" the shape of the curve behaves, or how quickly the score approaches -1 or 1 as the average response <code>m</code> moves away from zero.<br />
     </p>
         
     <p><code>m</code> is the average of all weighted responses:</p>
