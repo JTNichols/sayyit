@@ -68,7 +68,7 @@ When `N` is zero, the score is zero. A zero-score Middle post provides zero evid
 
 ### Configuration and operations
 
-The API's active `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), `VoteConfidenceWeight` (`beta`, 0.5), and `NeutralVoterConfidence` (0.1). `InitialPostLean` is retained for compatibility with the existing vote audit record but no longer determines post scores. Override active settings in App Service using names such as `Scoring__PostSensitivityK`.
+The API's active `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), `VoteWeight` (`beta`, 0.5), and `NeutralVoterConfidence` (0.1). `InitialPostLean` is retained for compatibility with the existing vote audit record but no longer determines post scores. Override active settings in App Service using names such as `Scoring__PostSensitivityK`.
 
 The additive post-scoring formula changes how votes and replies influence post scores, which in turn affects author scores used for moderation. Existing scores and vote snapshots are not automatically recalculated; an affected post and its author are recalculated when a subsequent vote or eligible reply changes the post. Configuration changes likewise affect subsequent operations.
 

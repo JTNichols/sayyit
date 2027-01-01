@@ -15,7 +15,7 @@ public sealed class ScoringService(IOptions<ScoringOptions> options)
     public decimal Response(PostSide side, decimal voterScore, short direction)
     {
         var effective = voterScore == 0 ? (int)side * (decimal)Options.NeutralVoterConfidence : voterScore;
-        var beta = (decimal)Options.VoteConfidenceWeight;
+        var beta = (decimal)Options.VoteWeight;
         return RoundContribution(direction * Math.Sign(effective) * (1 - beta + beta * Math.Abs(effective)));
     }
 

@@ -4,43 +4,47 @@
 
 <article class="about-moderation">
     <h1>Post Scores</h1>
-
+    <h2> Scores from Posts and replies to posts</h2>
     <p>
-        A post's score describes whether its side, combined with likes, dislikes, and eligible replies, leans left or right.
-        Scores range from 100% Left to 100% Right. Each post starts with a small lean of approximately 10% determined by its selected side, or at 0% if marked 'Center'.
+        A post's score describes whether its side, combined with likes, dislikes, and eligible replies, leans left, right or is nonpolitical (center).
+        Scores range from 100% Left to 100% Right, represented in the background code as a number between -1 and 1. Each post starts with a small lean of approximately 10% determined by its selected side, or at 0% if marked 'Center'.
         The score is calculated from the post's side and the responses of all active votes and eligible direct replies.
     </p>
-    <p>For each like or dislike, the system calculates a weighted response:</p>
+    <p>For each reply, the system calculates a weighted response:</p>
 
     <p class="formula">
         score = tanh(k × m)
     </p>
     <p>
-        tanh is the hyperbolic tangent function, which maps any real number to a value between -1 and 1 and produces scores that change more quickly near zero and more slowly near the extremes.
+        tanh is the hyperbolic tangent function, which maps any real number to a value between -1 and 1 and produces scores that change more quickly near zero and 
+        more slowly near the extremes.
          
         <img class="tanh-graph" src="/images/tanh.png" alt="Graph of the hyperbolic tangent function" />
-
-        <code>k</code> is a sensitivity constant that determines how quickly the score approaches -1 or 1 as the combined contribution <code>m</code> moves away from zero. It is currently 0.1<br />
-        This meets two goals: First, a new post can flip quickly, so if it is incorrectly categorized the readers will quickly correct it. Second, a post that has
-        a high score in either direction is more trustworthy to be accurate and truly belonging to that side. 
+        this also explains why -1 is the "Left" side and +1 is the "Right" side, as that it how each appears in any graph of tanh.
+        <code>k</code> is a sensitivity constant that determines how quickly the score approaches -1 or 1 as the combined contribution <code>m</code> moves away from zero. 
+        It is currently 0.1<br />
+        This meets two goals: First, a new post can flip relatively easily, so if it is incorrectly categorized the readers will quickly correct it. Second, a post that has
+        a high score in either direction is more trustworthy to be accurate and truly belong to that side. 
         <br />
     </p>
         
-    <p><code>m</code> is the post's selected side plus the sum of its responses:</p>
+    <p><code>m</code> is the post's selected side plus the sum of its responses, both replies and votes:</p>
     <p class="formula">
-        m = side + sum(r)<br />
+        m = side + sum(r) + sum(v)<br />
     </p>
     <p>
-        <code>side</code> is -1 for Left, 0 for Center, and +1 for Right.<br />
-        <code>r</code> is a vote response or an eligible direct reply's contribution.<br />
-        A Right post with one Right reply has a combined contribution of 2. Equal numbers of Right and Left replies cancel each other.
+        <code>side</code> is -1 for a post marked by its author as Left, 0 for Center, and +1 for Right. Therefore a Post's 'Side' counts equivalently to a Reply on that Side.<br />
+        <code>r</code> is a direct reply's contribution.<br />
+        Example: A Right post with one Right reply would have side=1 and sum(r)=1, and sum(v)=0, so m=2. Equal numbers of Right and Left replies cancel each other.
     </p>
+    <h1>Post Votes (Likes/Dislikes)</h1>
     <p class="formula">
-        r = v × sign(S_eff) × ((1 - β) + β × |S_eff|)
+        v = Side(v) × sign(S_eff) × ((1 - β) + β × |S_eff|)
     </p>
     <p>
-    <code>v</code> is +1 for a like and -1 for a dislike. <br />
-    <code>S_eff</code> is the voter's left/right score; if that score is zero, the post's side multiplied by the neutral-voter confidence is used instead. <br />
+    <code>Side(v)</code> is +1 for a like and -1 for a dislike. <br />
+    <code>S_eff</code> is the voter's left/right score. Currently if that score is zero, the post's side multiplied by the neutral-voter confidence is used instead. 
+    This is a placeholder behavior that will be updated shortly.<br />
     <code>β</code> is a weighting constant, currently 0.5, that affects each vote response.<br />
     Left and Right replies add fixed responses of -1 and +1; Middle replies add none.
     </p>

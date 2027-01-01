@@ -32,7 +32,7 @@ public sealed class PostVoteAudit
     public double PostSensitivityK { get; set; }
     public double ConfidenceLambda { get; set; }
     public double VoteInfluenceOnUser { get; set; }
-    public double VoteConfidenceWeight { get; set; }
+    public double VoteWeight { get; set; }
     public double InitialPostLean { get; set; }
     public double NeutralVoterConfidence { get; set; }
     public DateTime OccurredUtc { get; set; }

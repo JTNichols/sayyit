@@ -165,7 +165,7 @@ BEGIN TRY
 
 	DECLARE [History] CURSOR LOCAL STATIC FORWARD_ONLY FOR
 		SELECT [PostVoteAuditId], [PostId], [UserId], [AuthorUserId], [NewDirection], [PostSideBefore], [OccurredUtc],
-			[PostSensitivityK], [ConfidenceLambda], [VoteInfluenceOnUser], [VoteConfidenceWeight],
+			[PostSensitivityK], [ConfidenceLambda], [VoteInfluenceOnUser], [VoteWeight],
 			[NeutralVoterConfidence], [VoterScoreBefore]
 		FROM [content].[PostVoteAudit]
 		ORDER BY [OccurredUtc], [PostVoteAuditId];

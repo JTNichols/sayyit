@@ -19,7 +19,7 @@ CREATE TABLE [content].[PostVoteAudit]
 	[PostSensitivityK] FLOAT NOT NULL,
 	[ConfidenceLambda] FLOAT NOT NULL,
 	[VoteInfluenceOnUser] FLOAT NOT NULL,
-	[VoteConfidenceWeight] FLOAT NOT NULL,
+	[VoteWeight] FLOAT NOT NULL,
 	[InitialPostLean] FLOAT NOT NULL,
 	[NeutralVoterConfidence] FLOAT NOT NULL,
 	[OccurredUtc] DATETIME2(7) NOT NULL,

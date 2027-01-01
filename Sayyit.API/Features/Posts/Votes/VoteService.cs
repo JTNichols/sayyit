@@ -51,7 +51,7 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
             NewDirection = (short?)direction, PostSideBefore = (short)post.Side, PostScoreBefore = post.LeftRightScore,
             VoterScoreBefore = voter.LeftRightScore, OccurredUtc = now,
             PostSensitivityK = options.PostSensitivityK, ConfidenceLambda = options.ConfidenceLambda,
-            VoteInfluenceOnUser = options.VoteInfluenceOnUser, VoteConfidenceWeight = options.VoteConfidenceWeight,
+            VoteInfluenceOnUser = options.VoteInfluenceOnUser, VoteWeight = options.VoteWeight,
             InitialPostLean = options.InitialPostLean, NeutralVoterConfidence = options.NeutralVoterConfidence
         };
         if (vote is not null)
