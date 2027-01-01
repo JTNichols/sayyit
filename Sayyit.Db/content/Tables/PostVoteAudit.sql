@@ -19,7 +19,7 @@ CREATE TABLE [content].[PostVoteAudit]
 	[PostSensitivityK] FLOAT NOT NULL,
 	[ConfidenceLambda] FLOAT NOT NULL,
 	[VoteInfluenceOnUser] FLOAT NOT NULL,
-	[VoteWeight] FLOAT NOT NULL,
+	[VoteWeight] FLOAT NOT NULL CONSTRAINT [DF_PostVoteAudit_VoteWeight] DEFAULT (0),
 	[InitialPostLean] FLOAT NOT NULL,
 	[OccurredUtc] DATETIME2(7) NOT NULL,
 	CONSTRAINT [FK_PostVoteAudit_Posts] FOREIGN KEY ([PostId]) REFERENCES [content].[Posts] ([PostId]),

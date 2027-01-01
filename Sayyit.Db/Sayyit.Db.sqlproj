@@ -77,6 +77,8 @@
     <Build Include="auth\auth_schema.sql" />
     <Build Include="content\Tables\Posts.sql" />
     <Build Include="content\StoredProcedures\CreatePostTree.sql" />
+    <Build Include="content\Tables\PostVoteAudit.sql" />
+    <Build Include="content\Tables\PostVotes.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\TestData\sayyit.PostDeploy.sql" />
