@@ -34,6 +34,5 @@ public sealed class PostVoteAudit
     public double VoteInfluenceOnUser { get; set; }
     public double VoteWeight { get; set; }
     public double InitialPostLean { get; set; }
-    public double NeutralVoterConfidence { get; set; }
     public DateTime OccurredUtc { get; set; }
 }

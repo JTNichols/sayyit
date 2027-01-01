@@ -156,17 +156,16 @@ BEGIN TRY
 
 	DECLARE @AuditId BIGINT, @PostId BIGINT, @VoterId UNIQUEIDENTIFIER, @AuthorId UNIQUEIDENTIFIER,
 		@Direction SMALLINT, @Side SMALLINT, @OccurredUtc DATETIME2(7),
-		@RowK FLOAT, @RowLambda FLOAT, @RowAlpha FLOAT, @Beta FLOAT, @Neutral FLOAT,
+		@RowK FLOAT, @RowLambda FLOAT, @RowAlpha FLOAT, @Beta FLOAT,
 		@VoterBefore DECIMAL(5,4), @VoterAfter DECIMAL(5,4), @AuthorAfter DECIMAL(5,4),
 		@ScoreBefore DECIMAL(5,4), @ScoreAfter DECIMAL(5,4),
 		@OldDirection SMALLINT, @OldEvidence DECIMAL(5,4), @OldResponse DECIMAL(9,8),
 		@NewEvidence DECIMAL(5,4), @NewResponse DECIMAL(9,8),
-		@Effective FLOAT, @ResponseSum FLOAT, @Input FLOAT;
+		@ResponseSum FLOAT, @Input FLOAT;
 
 	DECLARE [History] CURSOR LOCAL STATIC FORWARD_ONLY FOR
 		SELECT [PostVoteAuditId], [PostId], [UserId], [AuthorUserId], [NewDirection], [PostSideBefore], [OccurredUtc],
-			[PostSensitivityK], [ConfidenceLambda], [VoteInfluenceOnUser], [VoteWeight],
-			[NeutralVoterConfidence], [VoterScoreBefore]
+			[PostSensitivityK], [ConfidenceLambda], [VoteInfluenceOnUser], [VoteWeight], [VoterScoreBefore]
 		FROM [content].[PostVoteAudit]
 		ORDER BY [OccurredUtc], [PostVoteAuditId];
 
@@ -174,7 +173,7 @@ BEGIN TRY
 	WHILE 1 = 1
 	BEGIN
 		FETCH NEXT FROM [History] INTO @AuditId, @PostId, @VoterId, @AuthorId, @Direction, @Side, @OccurredUtc,
-			@RowK, @RowLambda, @RowAlpha, @Beta, @Neutral, @VoterBefore;
+			@RowK, @RowLambda, @RowAlpha, @Beta, @VoterBefore;
 		IF @@FETCH_STATUS <> 0 BREAK;
 
 		IF @VoterId IN (SELECT [UserId] FROM #AffectedUser)
@@ -191,10 +190,9 @@ BEGIN TRY
 
 		IF @Direction IS NOT NULL
 		BEGIN
-			SET @Effective = CASE WHEN @VoterBefore = 0 THEN @Side * @Neutral ELSE @VoterBefore END;
 			SET @NewEvidence = @Direction * @ScoreBefore;
 			SET @NewResponse = ROUND(CONVERT(DECIMAL(19,12),
-				@Direction * SIGN(@Effective) * (1 - @Beta + @Beta * ABS(@Effective))), 8);
+				@Direction * @Beta * @VoterBefore), 8);
 
 			INSERT INTO #Vote ([PostId], [UserId], [Direction], [Evidence], [Response])
 			VALUES (@PostId, @VoterId, @Direction, @NewEvidence, @NewResponse);

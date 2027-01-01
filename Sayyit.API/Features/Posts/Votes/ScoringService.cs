@@ -12,11 +12,10 @@ public sealed class ScoringService(IOptions<ScoringOptions> options)
 
     public decimal InitialScore(PostSide side) => PostScore(side, 0m);
 
-    public decimal Response(PostSide side, decimal voterScore, short direction)
+    public decimal Response(decimal voterScore, short direction)
     {
-        var effective = voterScore == 0 ? (int)side * (decimal)Options.NeutralVoterConfidence : voterScore;
         var beta = (decimal)Options.VoteWeight;
-        return RoundContribution(direction * Math.Sign(effective) * (1 - beta + beta * Math.Abs(effective)));
+        return RoundContribution(direction * beta * voterScore);
     }
 
     public decimal PostScore(PostSide side, decimal sum) =>

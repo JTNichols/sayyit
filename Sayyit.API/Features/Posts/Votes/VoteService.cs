@@ -52,7 +52,7 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
             VoterScoreBefore = voter.LeftRightScore, OccurredUtc = now,
             PostSensitivityK = options.PostSensitivityK, ConfidenceLambda = options.ConfidenceLambda,
             VoteInfluenceOnUser = options.VoteInfluenceOnUser, VoteWeight = options.VoteWeight,
-            InitialPostLean = options.InitialPostLean, NeutralVoterConfidence = options.NeutralVoterConfidence
+            InitialPostLean = options.InitialPostLean
         };
         if (vote is not null)
         {
@@ -72,7 +72,7 @@ public sealed class VoteService(SayyitDbContext db, ScoringService scoring)
             }
             vote.Direction = (short)direction.Value;
             vote.Evidence = vote.Direction * post.LeftRightScore;
-            vote.Response = scoring.Response(post.Side, voter.LeftRightScore, vote.Direction);
+            vote.Response = scoring.Response(voter.LeftRightScore, vote.Direction);
             vote.UpdatedUtc = now;
             voter.VoteEvidenceSum += vote.Evidence;
             voter.VoteCount++;

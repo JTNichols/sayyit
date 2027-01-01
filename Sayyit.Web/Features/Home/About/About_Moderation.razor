@@ -39,14 +39,14 @@
     </p>
     <h1>Post Votes (Likes/Dislikes)</h1>
     <p class="formula">
-        v = Side(v) × sign(S_eff) × ((1 - β) + β × |S_eff|)
+        v = direction × β × S
     </p>
     <p>
-    <code>Side(v)</code> is +1 for a like and -1 for a dislike. <br />
-    <code>S_eff</code> is the voter's left/right score. Currently if that score is zero, the post's side multiplied by the neutral-voter confidence is used instead. 
-    This is a placeholder behavior that will be updated shortly.<br />
-    <code>β</code> is a weighting constant, currently 0.5, that affects each vote response.<br />
-    Left and Right replies add fixed responses of -1 and +1; Middle replies add none.
+        <code>direction</code> is +1 for a like and -1 for a dislike. <br />
+        <code>S</code> is the voter's left/right score at the time of the vote. A user with a score of exactly zero can still vote, but the vote contributes zero to the post's score. The vote still counts and can affect the voter's own score.<br />
+        If a user with a score of 50% Left (i.e., -0.5) 'Likes' a post, the vote moves that post's score more to the Left, and the opposite for a 'dislike'.<br />
+        <code>β</code> is a weighting constant, normally 0.1, that determines how much a vote counts compared to a Left or Right reply. A fully Left or Right user's vote contributes 1/10 as much as a matching reply; a 50% Left or Right user's vote contributes 1/20 as much. Actual score changes are approximate because the combined response is passed through tanh and rounded.<br />
+
     </p>
     <p>
         The post's side and all active vote and eligible direct-reply responses are summed, then passed through a

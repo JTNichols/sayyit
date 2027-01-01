@@ -1,6 +1,6 @@
 ﻿# Sayyit.com..
 Like Reddit and X, but users are given left/right scores that allow them to be the only moderators.  
-  
+
 No hidden algorithms (or hidden elites) determinine what is seen.  
 You can choose to see only left, only right, or a mix of both. A true town square.  
   
@@ -32,11 +32,12 @@ A signed-in user can have one active vote per post: like (`v = +1`) or dislike (
 New posts start at `tanh(k * Side)`: with the default `k = 0.1`, Left and Right start at -0.0997 and +0.0997, and Middle starts at zero. For Left, Middle, or Right posts, each vote records a response based on the voter's score `S` immediately before the action:
 
 ```text
-S_eff = S, if S != 0; otherwise Side * NeutralVoterConfidence
-r = v * sign(S_eff) * ((1 - beta) + beta * abs(S_eff))
+r = v * beta * S
 ```
 
-When the last vote and no eligible reply response remains, a post returns to its side-based starting score. A vote or reply does not necessarily change the rounded post score. The fallback treats a neutral voter's lean as the author's selected side; this is not independent evidence of the voter's ideology and can influence scores used for moderation.
+With the default `beta = 0.1`, a like from a user scoring -1 contributes -0.1, and a like from a user scoring -0.5 contributes -0.05, compared with -1 for a Left reply. Dislikes reverse the contribution's sign. These are ratios of contributions to the score input; the resulting score changes are only approximate ratios because of tanh and rounding.
+
+A vote from a user whose score is exactly zero is recorded and counted, but contributes zero to the post's score regardless of post side or vote direction. It still records vote evidence and can affect the voter's own score. When the last vote and no eligible reply response remains, a post returns to its side-based starting score. A vote or reply does not necessarily change the rounded post score.
 
 ## Replies and combined post scores
 
@@ -68,9 +69,11 @@ When `N` is zero, the score is zero. A zero-score Middle post provides zero evid
 
 ### Configuration and operations
 
-The API's active `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), `VoteWeight` (`beta`, 0.5), and `NeutralVoterConfidence` (0.1). `InitialPostLean` is retained for compatibility with the existing vote audit record but no longer determines post scores. Override active settings in App Service using names such as `Scoring__PostSensitivityK`.
+The API's default `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), and `VoteWeight` (`beta`, 0.1). `InitialPostLean` is retained for compatibility with the existing vote audit record but no longer determines post scores. Override active settings in App Service using names such as `Scoring__PostSensitivityK`; remove obsolete external neutral-voter weight overrides.
 
-The additive post-scoring formula changes how votes and replies influence post scores, which in turn affects author scores used for moderation. Existing scores and vote snapshots are not automatically recalculated; an affected post and its author are recalculated when a subsequent vote or eligible reply changes the post. Configuration changes likewise affect subsequent operations.
+The additive post-scoring formula changes how votes and replies influence post scores, which in turn affects author scores used for moderation. Existing scores and vote snapshots are not automatically recalculated; an affected post and its author are recalculated when a subsequent vote or eligible reply changes the post. Existing vote snapshots continue to use their original response until removed or replaced, so votes recorded under the previous formula can coexist with votes recorded under the new formula. Configuration changes likewise affect subsequent operations.
+
+The database schema removes the former neutral-voter weight audit column. Stop the old API before deploying this schema, then deploy the new API; the old API cannot operate after the column is removed. Review the DACPAC publish plan and data-reset procedure first, including the destructive post-deployment script. Existing vote snapshots are not reset by this change.
 
 Authenticated `PUT api/posts/{postId}/vote` sets a direction (`-1` or `1`); `DELETE` removes it; `GET` returns private vote state. Vote changes and score updates are transactional and audited. A database-wide application lock serializes voting and post creation across API instances; contention can limit throughput, and failure to acquire the lock is surfaced as an error. `VoteRateLimit:PermitLimit` defaults to 30 operations per `VoteRateLimit:WindowSeconds` (60); App Service uses the corresponding double-underscore names. This in-process limit is per API instance and is not sufficient to prevent coordinated voting or guarantee politically balanced moderation.
 
