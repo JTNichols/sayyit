@@ -3,6 +3,7 @@ Development only: deletes every reply (content.Posts with a ParentPostId) and re
 top-level posts, votes and vote audit history. No top-level post is deleted.
 
 Vote history is replayed from content.PostVoteAudit (using the settings stored on each row) as if no reply had existed.
+Replay uses the current additive post-scoring formula for all events, including events created under older formulas.
 auth.Users scores and vote totals are derived from that data, so affected users are updated too.
 Posts and users that replies never influenced keep their current values.
 auth.ConfidenceSnapshots is historical and is not changed.
@@ -45,7 +46,6 @@ GO
 DECLARE @K FLOAT = 0.1;
 DECLARE @Lambda FLOAT = 0.1;
 DECLARE @Alpha FLOAT = 0.2;
-DECLARE @InitialLean FLOAT = 0.1;
 
 DROP TABLE IF EXISTS #Post, #Vote, #AffectedPost, #AffectedUser;
 
@@ -78,7 +78,7 @@ BEGIN TRY
 	INSERT INTO #Post ([PostId], [UserId], [Side], [CreatedUtc], [IsDeleted], [Score])
 	SELECT [Post].[PostId], [Post].[UserId], [Post].[Side], [Post].[CreatedUtc], [Post].[IsDeleted],
 		CASE WHEN [Post].[PostId] IN (SELECT [PostId] FROM #AffectedPost)
-			THEN ROUND(CONVERT(DECIMAL(19,12), [Post].[Side] * @InitialLean), 4)
+			THEN ROUND(CONVERT(DECIMAL(19,12), [Post].[Side] * (1 - EXP(-2 * @K)) / (1 + EXP(-2 * @K))), 4)
 			ELSE COALESCE([First].[PostScoreBefore], [Post].[LeftRightScore]) END
 	FROM [content].[Posts] AS [Post]
 	OUTER APPLY
@@ -156,17 +156,17 @@ BEGIN TRY
 
 	DECLARE @AuditId BIGINT, @PostId BIGINT, @VoterId UNIQUEIDENTIFIER, @AuthorId UNIQUEIDENTIFIER,
 		@Direction SMALLINT, @Side SMALLINT, @OccurredUtc DATETIME2(7),
-		@RowK FLOAT, @RowLambda FLOAT, @RowAlpha FLOAT, @Beta FLOAT, @RowLean FLOAT, @Neutral FLOAT,
+		@RowK FLOAT, @RowLambda FLOAT, @RowAlpha FLOAT, @Beta FLOAT, @Neutral FLOAT,
 		@VoterBefore DECIMAL(5,4), @VoterAfter DECIMAL(5,4), @AuthorAfter DECIMAL(5,4),
 		@ScoreBefore DECIMAL(5,4), @ScoreAfter DECIMAL(5,4),
 		@OldDirection SMALLINT, @OldEvidence DECIMAL(5,4), @OldResponse DECIMAL(9,8),
 		@NewEvidence DECIMAL(5,4), @NewResponse DECIMAL(9,8),
-		@Effective FLOAT, @ResponseSum FLOAT, @ResponseCount INT;
+		@Effective FLOAT, @ResponseSum FLOAT, @Input FLOAT;
 
 	DECLARE [History] CURSOR LOCAL STATIC FORWARD_ONLY FOR
 		SELECT [PostVoteAuditId], [PostId], [UserId], [AuthorUserId], [NewDirection], [PostSideBefore], [OccurredUtc],
 			[PostSensitivityK], [ConfidenceLambda], [VoteInfluenceOnUser], [VoteConfidenceWeight],
-			[InitialPostLean], [NeutralVoterConfidence], [VoterScoreBefore]
+			[NeutralVoterConfidence], [VoterScoreBefore]
 		FROM [content].[PostVoteAudit]
 		ORDER BY [OccurredUtc], [PostVoteAuditId];
 
@@ -174,7 +174,7 @@ BEGIN TRY
 	WHILE 1 = 1
 	BEGIN
 		FETCH NEXT FROM [History] INTO @AuditId, @PostId, @VoterId, @AuthorId, @Direction, @Side, @OccurredUtc,
-			@RowK, @RowLambda, @RowAlpha, @Beta, @RowLean, @Neutral, @VoterBefore;
+			@RowK, @RowLambda, @RowAlpha, @Beta, @Neutral, @VoterBefore;
 		IF @@FETCH_STATUS <> 0 BREAK;
 
 		IF @VoterId IN (SELECT [UserId] FROM #AffectedUser)
@@ -200,14 +200,14 @@ BEGIN TRY
 			VALUES (@PostId, @VoterId, @Direction, @NewEvidence, @NewResponse);
 		END;
 
-		SELECT @ResponseSum = SUM(CONVERT(FLOAT, [Response])), @ResponseCount = COUNT(*)
+		SELECT @ResponseSum = COALESCE(SUM(CONVERT(FLOAT, [Response])), 0)
 		FROM #Vote
 		WHERE [PostId] = @PostId;
 
-		-- T-SQL has no TANH: tanh(x) = 1 - 2 / (exp(2x) + 1).
-		SET @ScoreAfter = ROUND(CONVERT(DECIMAL(19,12), CASE WHEN @ResponseCount = 0
-			THEN @Side * @RowLean
-			ELSE 1 - 2 / (EXP(2 * @RowK * @ResponseSum / @ResponseCount) + 1) END), 4);
+		-- Use negative exponents to avoid overflow when calculating tanh.
+		SET @Input = @RowK * (@Side + @ResponseSum);
+		SET @ScoreAfter = ROUND(CONVERT(DECIMAL(19,12),
+			SIGN(@Input) * (1 - EXP(-2 * ABS(@Input))) / (1 + EXP(-2 * ABS(@Input)))), 4);
 
 		UPDATE #Post SET [Score] = @ScoreAfter WHERE [PostId] = @PostId;
 
@@ -235,17 +235,17 @@ BEGIN TRY
 	WHERE [Target].[PostId] IN (SELECT [PostId] FROM #AffectedPost);
 
 	UPDATE [Post]
-	SET [LeftRightScore] = ROUND(CONVERT(DECIMAL(19,12), CASE WHEN [Votes].[VoteCount] = 0
-			THEN [Post].[Side] * @InitialLean
-			ELSE 1 - 2 / (EXP(2 * @K * [Votes].[ResponseSum] / [Votes].[VoteCount]) + 1) END), 4),
+	SET [LeftRightScore] = ROUND(CONVERT(DECIMAL(19,12),
+			SIGN([Input].[Value]) * (1 - EXP(-2 * ABS([Input].[Value]))) / (1 + EXP(-2 * ABS([Input].[Value])))), 4),
 		[UpdatedUtc] = (SELECT MAX([OccurredUtc]) FROM [content].[PostVoteAudit] WHERE [PostId] = [Post].[PostId])
 	FROM [content].[Posts] AS [Post]
 	CROSS APPLY
 	(
-		SELECT COUNT(*) AS [VoteCount], SUM(CONVERT(FLOAT, [Response])) AS [ResponseSum]
+		SELECT COALESCE(SUM(CONVERT(FLOAT, [Response])), 0) AS [ResponseSum]
 		FROM [content].[PostVotes]
 		WHERE [PostId] = [Post].[PostId]
 	) AS [Votes]
+	CROSS APPLY (SELECT @K * ([Post].[Side] + [Votes].[ResponseSum]) AS [Value]) AS [Input]
 	WHERE [Post].[PostId] IN (SELECT [PostId] FROM #AffectedPost);
 
 	UPDATE [User]

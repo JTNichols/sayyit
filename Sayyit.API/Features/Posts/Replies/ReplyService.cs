@@ -106,15 +106,14 @@ public sealed class ReplyService(SayyitDbContext db, ScoringService scoring, Vot
         {
             var voteAggregate = await db.Votes.Where(x => x.PostId == postId)
                 .GroupBy(x => x.PostId)
-                .Select(g => new { Count = g.Count(), Sum = g.Sum(x => x.Response) })
+                .Select(g => new { Sum = g.Sum(x => x.Response) })
                 .SingleOrDefaultAsync(cancellationToken);
             var replyAggregate = await db.Posts.Where(x => x.ParentPostId == postId && !x.IsDeleted && x.ReplyResponse.HasValue)
                 .GroupBy(x => x.ParentPostId)
-                .Select(g => new { Count = g.Count(), Sum = g.Sum(x => x.ReplyResponse!.Value) })
+                .Select(g => new { Sum = g.Sum(x => x.ReplyResponse!.Value) })
                 .SingleOrDefaultAsync(cancellationToken);
-            var count = (voteAggregate?.Count ?? 0) + (replyAggregate?.Count ?? 0);
             var sum = (voteAggregate?.Sum ?? 0m) + (replyAggregate?.Sum ?? 0m);
-            parent.LeftRightScore = scoring.PostScore(parent.Side, sum, count);
+            parent.LeftRightScore = scoring.PostScore(parent.Side, sum);
             parent.UpdatedUtc = now;
             await db.SaveChangesAsync(cancellationToken);
         }

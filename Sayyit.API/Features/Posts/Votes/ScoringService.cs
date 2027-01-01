@@ -10,7 +10,7 @@ public sealed class ScoringService(IOptions<ScoringOptions> options)
     public static decimal RoundScore(double value) => decimal.Round((decimal)value, 4, MidpointRounding.AwayFromZero);
     public static decimal RoundContribution(decimal value) => decimal.Round(value, 8, MidpointRounding.AwayFromZero);
 
-    public decimal InitialScore(PostSide side) => RoundScore((int)side * Options.InitialPostLean);
+    public decimal InitialScore(PostSide side) => PostScore(side, 0m);
 
     public decimal Response(PostSide side, decimal voterScore, short direction)
     {
@@ -19,9 +19,8 @@ public sealed class ScoringService(IOptions<ScoringOptions> options)
         return RoundContribution(direction * Math.Sign(effective) * (1 - beta + beta * Math.Abs(effective)));
     }
 
-    public decimal PostScore(PostSide side, decimal sum, int count) => count == 0
-        ? InitialScore(side)
-        : RoundScore(Math.Tanh(Options.PostSensitivityK * (double)(sum / count)));
+    public decimal PostScore(PostSide side, decimal sum) =>
+        RoundScore(Math.Tanh(Options.PostSensitivityK * (double)((int)side + sum)));
 
     public decimal UserScore(decimal postSum, int postCount, decimal evidence, int voteCount)
     {

@@ -29,15 +29,14 @@ Before deploying the normalized user-score schema, verify that all existing `aut
 
 A signed-in user can have one active vote per post: like (`v = +1`) or dislike (`v = -1`). Selecting the same vote removes it; changing direction replaces it. The API rejects self-votes. Public post responses include like and dislike counts; the viewer's own vote is returned only by the authenticated vote endpoint.
 
-New Left and Right posts start at `-InitialPostLean` and `+InitialPostLean` (default -0.1 and +0.1). Middle posts start at zero. For Left, Middle, or Right posts, each vote records a response based on the voter's score `S` immediately before the action:
+New posts start at `tanh(k * Side)`: with the default `k = 0.1`, Left and Right start at -0.0997 and +0.0997, and Middle starts at zero. For Left, Middle, or Right posts, each vote records a response based on the voter's score `S` immediately before the action:
 
 ```text
 S_eff = S, if S != 0; otherwise Side * NeutralVoterConfidence
 r = v * sign(S_eff) * ((1 - beta) + beta * abs(S_eff))
-post_score = tanh(k * sum(r) / active_vote_count)
 ```
 
-When the last vote and no eligible reply response remains, a Left or Right post returns to its side's configured starting score. A vote or reply does not necessarily change the rounded post score. The fallback treats a neutral voter's lean as the author's selected side; this is not independent evidence of the voter's ideology and can influence scores used for moderation.
+When the last vote and no eligible reply response remains, a post returns to its side-based starting score. A vote or reply does not necessarily change the rounded post score. The fallback treats a neutral voter's lean as the author's selected side; this is not independent evidence of the voter's ideology and can influence scores used for moderation.
 
 ## Replies and combined post scores
 
@@ -45,16 +44,15 @@ Authenticated users can reply to any post, including another reply. The public p
 
 Reply text must contain 1 to 1000 characters after trimming. A reply stores its selected Side and an audit snapshot of the replier's derived side at reply time. Left and Right replies add fixed response values of `-1` or `+1`; these values are not weighted by the replier's user score. Middle/Center replies add no response and leave the parent score unchanged. Reply insert and parent-score update occur in one transaction under the existing database-wide scoring lock. Concurrent writes cannot lose a later score update.
 
-The combined post score averages weighted vote responses together with eligible direct-reply responses:
+The combined post score sums the post's own side, weighted vote responses, and eligible direct-reply responses:
 
 ```text
-m_n = (1/n) * sum(r_i)
-S_n = tanh(k * m_n)
+S_n = tanh(k * (Side + sum(r_i)))
 ```
 
-Here `r_i` is an existing weighted vote response or a `-1`/`+1` Left/Right reply snapshot. Middle replies are excluded. The formula applies to Left, Center/Middle, and Right parents. Parent Side never changes, only its Score. Reply snapshots do not track later changes to the reply's own score. Replies without a stored snapshot are excluded. When no vote or reply response remains, the post retains its configured side-based starting score. The existing DACPAC must deploy the reply snapshot columns and constraints before the API that reads or writes them.
+Here `Side` is -1, 0, or +1, and each `r_i` is an existing weighted vote response or a `-1`/`+1` Left/Right reply snapshot. For example, a Right post with one Right reply scores `tanh(0.1 * 2)`, rounded to `0.1974`. Middle replies are excluded. Parent Side never changes, only its score. Reply snapshots do not track later changes to the reply's own score. Replies without a stored snapshot are excluded. When no vote or reply response remains, the post returns to its side-based starting score. The existing DACPAC must deploy the reply snapshot columns and constraints before the API that reads or writes them.
 
-The reply form uses the current user's derived side (-1 below -0.1, 0 from -0.1 through 0.1, +1 above 0.1) as the default. Its menu offers the user's side, Center, and the opposite side, or Left, Center, and Right for a Center user. The UI wording describes a contribution rather than promising a specific score direction when an average may already lean the other way. Center replies display "Just a comment, won't affect the score." only authenticated users can submit; anonymous users are prompted to sign in through the existing Entra ID flow.
+The reply form uses the current user's derived side (-1 below -0.1, 0 from -0.1 through 0.1, +1 above 0.1) as the default. Its menu offers the user's side, Center, and the opposite side, or Left, Center, and Right for a Center user. Center replies display "Just a comment, won't affect the score." Only authenticated users can submit; anonymous users are prompted to sign in through the existing Entra ID flow.
 
 ## User scoring
 
@@ -70,7 +68,9 @@ When `N` is zero, the score is zero. A zero-score Middle post provides zero evid
 
 ### Configuration and operations
 
-The API's `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), `VoteConfidenceWeight` (`beta`, 0.5), `InitialPostLean` (0.1), and `NeutralVoterConfidence` (0.1). Override them in App Service using names such as `Scoring__PostSensitivityK`. Configuration changes affect subsequent operations; existing vote snapshots are not automatically recalculated.
+The API's active `Scoring` settings are `PostSensitivityK` (`k`, 0.1), `ConfidenceLambda` (`lambda`, 0.1), `VoteInfluenceOnUser` (`alpha`, 0.2), `VoteConfidenceWeight` (`beta`, 0.5), and `NeutralVoterConfidence` (0.1). `InitialPostLean` is retained for compatibility with the existing vote audit record but no longer determines post scores. Override active settings in App Service using names such as `Scoring__PostSensitivityK`.
+
+The additive post-scoring formula changes how votes and replies influence post scores, which in turn affects author scores used for moderation. Existing scores and vote snapshots are not automatically recalculated; an affected post and its author are recalculated when a subsequent vote or eligible reply changes the post. Configuration changes likewise affect subsequent operations.
 
 Authenticated `PUT api/posts/{postId}/vote` sets a direction (`-1` or `1`); `DELETE` removes it; `GET` returns private vote state. Vote changes and score updates are transactional and audited. A database-wide application lock serializes voting and post creation across API instances; contention can limit throughput, and failure to acquire the lock is surfaced as an error. `VoteRateLimit:PermitLimit` defaults to 30 operations per `VoteRateLimit:WindowSeconds` (60); App Service uses the corresponding double-underscore names. This in-process limit is per API instance and is not sufficient to prevent coordinated voting or guarantee politically balanced moderation.
 
