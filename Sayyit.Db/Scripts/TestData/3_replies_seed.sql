@@ -13,7 +13,7 @@ ELSE
 BEGIN
 	DECLARE @Seed INT = 1234;
 	-- Probability of matching the replier's side; otherwise choose either other side equally.
-	DECLARE @User_Own_Side_Chance FLOAT = 0.6;
+	DECLARE @User_Own_Side_Chance FLOAT = 0.8;
 	IF @User_Own_Side_Chance IS NULL OR @User_Own_Side_Chance < 0 OR @User_Own_Side_Chance > 1
 		THROW 51021, '@User_Own_Side_Chance must be between 0 and 1.', 1;
 

@@ -1,64 +1,17 @@
 ﻿@page "/about/moderation"
 
-<PageTitle>Moderation: How Posts are Moderated</PageTitle>
+<PageTitle>Moderation: How Posts and users are Moderated</PageTitle>
+<h1>Moderation: How bans/blocks work</h1>
 
+<p>
+    Sayyit, like every other social media site, requires the ability to ban/block users to remove the ad bots that would quickly overwhelm the site. <br />
+    This creates the previously unsolved problem: human moderators (and AIs controlled by humans) are biased, and tend to ban users who think differently than they do.<br />
+    Solution: Explicitly label users and posts according to their existing bias, and require agreement between sides to block any content.<br />
+    <br />
+    <h3>Sayyit does this with "Side" scores assigned to both posts and users: Left, Right, and Center.</h3>
+</p>
+ 
 <article class="about-moderation">
-    <h1>Post Scores</h1>
-    <h2> Scores from Posts and replies to posts</h2>
-    <p>
-        A post's score describes whether its side, combined with likes, dislikes, and eligible replies, leans left, right or is nonpolitical (center).
-        Scores range from 100% Left to 100% Right, represented in the background code as a number between -1 and 1. Each post starts with a small lean of approximately 10% determined by its selected side, or at 0% if marked 'Center'.
-        The score is calculated from the post's side and the responses of all active votes and eligible direct replies.
-    </p>
-    <p>For each reply, the system calculates a weighted response:</p>
+    
 
-    <p class="formula">
-        score = tanh(k × m)
-    </p>
-    <p>
-        tanh is the hyperbolic tangent function, which maps any real number to a value between -1 and 1 and produces scores that change more quickly near zero and 
-        more slowly near the extremes.
-         
-        <img class="tanh-graph" src="/images/tanh.png" alt="Graph of the hyperbolic tangent function" />
-        this also explains why -1 is the "Left" side and +1 is the "Right" side, as that it how each appears in any graph of tanh.
-        <code>k</code> is a sensitivity constant that determines how quickly the score approaches -1 or 1 as the combined contribution <code>m</code> moves away from zero. 
-        It is currently 0.1<br />
-        This meets two goals: First, a new post can flip relatively easily, so if it is incorrectly categorized the readers will quickly correct it. Second, a post that has
-        a high score in either direction is more trustworthy to be accurate and truly belong to that side. 
-        <br />
-    </p>
-        
-    <p><code>m</code> is the post's selected side plus the sum of its responses, both replies and votes:</p>
-    <p class="formula">
-        m = side + sum(r) + sum(v)<br />
-    </p>
-    <p>
-        <code>side</code> is -1 for a post marked by its author as Left, 0 for Center, and +1 for Right. Therefore a Post's 'Side' counts equivalently to a Reply on that Side.<br />
-        <code>r</code> is a direct reply's contribution.<br />
-        Example: A Right post with one Right reply would have side=1 and sum(r)=1, and sum(v)=0, so m=2. Equal numbers of Right and Left replies cancel each other.
-    </p>
-    <h1>Post Votes (Likes/Dislikes)</h1>
-    <p class="formula">
-        v = direction × β × S
-    </p>
-    <p>
-        <code>direction</code> is +1 for a like and -1 for a dislike. <br />
-        <code>S</code> is the voter's left/right score at the time of the vote. A user with a score of exactly zero can still vote, but the vote contributes zero to the post's score. The vote still counts and can affect the voter's own score.<br />
-        If a user with a score of 50% Left (i.e., -0.5) 'Likes' a post, the vote moves that post's score more to the Left, and the opposite for a 'dislike'.<br />
-        <code>β</code> is a weighting constant, normally 0.1, that determines how much a vote counts compared to a Left or Right reply. A fully Left or Right user's vote contributes 1/10 as much as a matching reply; a 50% Left or Right user's vote contributes 1/20 as much. Actual score changes are approximate because the combined response is passed through tanh and rounded.<br />
-
-    </p>
-    <p>
-        The post's side and all active vote and eligible direct-reply responses are summed, then passed through a
-        hyperbolic tangent that keeps the result between -1 and 1.
-    </p>
-
-
-
-    <h1>Moderation: How bans/blocks work</h1>
-
-    <p>
-        Sayyit requires the ability to ban/block users, primarily to remove the ad bots that would quickly overwhelm the site.
-    </p>
-     
 </article>
