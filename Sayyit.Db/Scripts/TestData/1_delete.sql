@@ -7,6 +7,21 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
+		IF OBJECT_ID(N'[auth].[ConfidenceSnapshots]', N'U') IS NOT NULL
+			EXEC sys.sp_executesql N'DELETE FROM [auth].[ConfidenceSnapshots];';
+
+		IF OBJECT_ID(N'[auth].[UserActivityDays]', N'U') IS NOT NULL
+			EXEC sys.sp_executesql N'DELETE FROM [auth].[UserActivityDays];';
+
+		IF OBJECT_ID(N'[auth].[UserBan]', N'U') IS NOT NULL
+			EXEC sys.sp_executesql N'DELETE FROM [auth].[UserBan];';
+
+		IF OBJECT_ID(N'[auth].[UserBlock]', N'U') IS NOT NULL
+			EXEC sys.sp_executesql N'DELETE FROM [auth].[UserBlock];';
+
+		IF OBJECT_ID(N'[auth].[UserStatusHistory]', N'U') IS NOT NULL
+			EXEC sys.sp_executesql N'DELETE FROM [auth].[UserStatusHistory];';
+
 		IF OBJECT_ID(N'[content].[PostVoteAudit]', N'U') IS NOT NULL
 			EXEC sys.sp_executesql N'DELETE FROM [content].[PostVoteAudit];';
 

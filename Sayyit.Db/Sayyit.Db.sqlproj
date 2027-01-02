@@ -79,6 +79,7 @@
     <Build Include="content\StoredProcedures\CreatePostTree.sql" />
     <Build Include="content\Tables\PostVoteAudit.sql" />
     <Build Include="content\Tables\PostVotes.sql" />
+    <None Include="Scripts\Development\CreatePostTree.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\TestData\sayyit.PostDeploy.sql" />
@@ -92,5 +93,9 @@
     <None Include="Scripts\TestData\2_top_level_seed.sql" />
     <None Include="Scripts\Development\delete_replies.sql" />
     <None Include="Directory.Build.targets" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Scripts\TestData\3_replies_seed.sql" />
+    <None Include="3_replies_seed.tmp" />
   </ItemGroup>
 </Project>
