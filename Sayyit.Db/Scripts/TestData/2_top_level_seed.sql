@@ -29,13 +29,13 @@ BEGIN
 		BEGIN TRANSACTION;
 
 		UPDATE [auth].[Users]
-		SET [LeftRightScore] = -0.09
+		SET [LeftRightScore] = -0.9
 		WHERE [UserName] = N'sayyit.left1@yahoo.com';
 		IF @@ROWCOUNT = 0
 			PRINT N'Starting score not set: left seed user was not found.';
 
 		UPDATE [auth].[Users]
-		SET [LeftRightScore] = 0.09
+		SET [LeftRightScore] = 0.9
 		WHERE [UserName] = N'sayyit.right1@gmail.com';
 		IF @@ROWCOUNT = 0
 			PRINT N'Starting score not set: right seed user was not found.';
