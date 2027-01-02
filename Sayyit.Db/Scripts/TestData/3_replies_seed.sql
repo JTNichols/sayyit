@@ -11,8 +11,14 @@ ELSE IF NOT EXISTS (SELECT 1 FROM [auth].[Users])
 	PRINT N'Skipping test-reply generation because no users exist.';
 ELSE
 BEGIN
+	DECLARE @Seed INT = 1234;
+	-- Probability of matching the replier's side; otherwise choose either other side equally.
+	DECLARE @User_Own_Side_Chance FLOAT = 0.6;
+	IF @User_Own_Side_Chance IS NULL OR @User_Own_Side_Chance < 0 OR @User_Own_Side_Chance > 1
+		THROW 51021, '@User_Own_Side_Chance must be between 0 and 1.', 1;
+
 	-- Builds deterministic reply trees below the posts created by 2_top_level_seed.sql.
-	EXEC [content].[CreatePostTree] @Seed = 1234, @MaxChildren = 3, @MaxDepth = 3;
+	EXEC [content].[CreatePostTree] @Seed = @Seed, @MaxChildren = 3, @MaxDepth = 3;
 
 	-- Replays the replies in creation order, applying the scoring done by the API's ReplyService.CreateAsync.
 	-- These must match the API "Scoring" settings.
@@ -21,7 +27,8 @@ BEGIN
 	DECLARE @Alpha FLOAT = 0.2;
 
 	DECLARE @ReplyId BIGINT, @ParentId BIGINT, @ReplierId UNIQUEIDENTIFIER, @Side SMALLINT,
-		@CreatedUtc DATETIME2(7), @ReplierScore DECIMAL(5,4), @ParentAuthorId UNIQUEIDENTIFIER,
+		@CreatedUtc DATETIME2(7), @ReplierScore DECIMAL(5,4), @ReplierSide SMALLINT,
+		@SideHash VARBINARY(32), @Alternative INT, @ParentAuthorId UNIQUEIDENTIFIER,
 		@ParentSide SMALLINT, @OldParentScore DECIMAL(5,4), @NewParentScore DECIMAL(5,4),
 		@ResponseSum FLOAT, @Input FLOAT;
 
@@ -64,11 +71,22 @@ BEGIN
 			IF @@FETCH_STATUS <> 0 BREAK;
 
 			SELECT @ReplierScore = [LeftRightScore] FROM [auth].[Users] WHERE [UserId] = @ReplierId;
+			SET @ReplierSide = CASE WHEN @ReplierScore < -0.1 THEN -1 WHEN @ReplierScore > 0.1 THEN 1 ELSE 0 END;
+
+			-- Separate hash bytes select the probability and, when needed, one of the other sides.
+			SET @SideHash = HASHBYTES('SHA2_256', CONVERT(BINARY(4), @Seed) + CONVERT(BINARY(8), @ReplyId) + CONVERT(BINARY(4), 8));
+			SET @Alternative = CONVERT(INT, SUBSTRING(@SideHash, 8, 1)) % 2;
+			SET @Side = CASE
+				WHEN CONVERT(BIGINT, 0x00 + SUBSTRING(@SideHash, 1, 7)) / 72057594037927936.0 < @User_Own_Side_Chance THEN @ReplierSide
+				WHEN @Alternative = 0 THEN CASE WHEN @ReplierSide = -1 THEN 0 ELSE -1 END
+				ELSE CASE WHEN @ReplierSide = 1 THEN 0 ELSE 1 END
+			END;
 
 			-- tanh(K * side), using a negative exponent.
 			SET @Input = @K * @Side;
 			UPDATE [content].[Posts]
-			SET [ReplierSide] = CASE WHEN @ReplierScore < -0.1 THEN -1 WHEN @ReplierScore > 0.1 THEN 1 ELSE 0 END,
+			SET [Side] = @Side,
+				[ReplierSide] = @ReplierSide,
 				[ReplyResponse] = NULLIF(@Side, 0),
 				[LeftRightScore] = ROUND(CONVERT(DECIMAL(19,12),
 					SIGN(@Input) * (1 - EXP(-2 * ABS(@Input))) / (1 + EXP(-2 * ABS(@Input)))), 4)
